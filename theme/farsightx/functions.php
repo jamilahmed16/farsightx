@@ -32,6 +32,17 @@ add_action(
 	2
 );
 
+// The FX mark, until a site icon is chosen under Settings > General.
+add_action(
+	'wp_head',
+	function () {
+		if ( ! has_site_icon() ) {
+			printf( '<link rel="icon" type="image/svg+xml" href="%s">' . "
+", esc_url( get_theme_file_uri( 'assets/images/icon.svg' ) ) );
+		}
+	}
+);
+
 add_action(
 	'init',
 	function () {

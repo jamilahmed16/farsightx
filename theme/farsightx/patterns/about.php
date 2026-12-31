@@ -8,7 +8,7 @@
 ?>
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:heading {"level":1,"align":"wide"} -->
-<h1 class="wp-block-heading alignwide">One group behind several publications</h1>
+<h1 class="wp-block-heading alignwide">A media group built on specialist magazines</h1>
 <!-- /wp:heading -->
 
 <!-- wp:spacer {"height":"2rem"} -->
@@ -16,11 +16,15 @@
 <!-- /wp:spacer -->
 
 <!-- wp:paragraph {"fontSize":"lead"} -->
-<p class="has-lead-font-size">FarSightX Media Group is a publisher and the parent company of the titles listed on this site.</p>
+<p class="has-lead-font-size">FarSightX is an AI-native digital media group. Our magazines cover subjects people research before they spend: finance, health, technology, sports, education, beauty and professional software.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Each publication has its own name, its own subject and its own readers. The group owns them and handles their advertising, so a brand can book one title or several through the same people.</p>
+<p>FarSightX was founded by Jamil Ahmed and is operated by Ranks On Fire LLC, registered in Wyoming, USA, with operations in Dhaka, Bangladesh. We combine editorial standards with AI-assisted production.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Every magazine has its own name, subject and readers. They share one design system, one editorial process and one advertising team, so a brand can book a single title or several in the same conversation.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->

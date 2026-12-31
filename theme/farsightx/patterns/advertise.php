@@ -67,8 +67,8 @@
 <h2 class="wp-block-heading">Start an enquiry</h2>
 <!-- /wp:heading -->
 
-<!-- wp:paragraph {"textColor":"haze"} -->
-<p class="has-haze-color has-text-color">Tell us who you want to reach and which publications interest you. We will reply by email with formats, dates and prices.</p>
+<!-- wp:paragraph {"textColor":"muted"} -->
+<p class="has-muted-color has-text-color">Tell us who you want to reach and which publications interest you. We will reply by email with formats, dates and prices.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:column -->
 

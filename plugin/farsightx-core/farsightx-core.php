@@ -14,6 +14,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'FSX_VERSION', '1.0.0' );
+define( 'FSX_GOLD', '#b98f2a' ); // Accent for publications that have none of their own.
 
 require __DIR__ . '/includes/publications.php';
 require __DIR__ . '/includes/enquiries.php';
@@ -26,7 +27,7 @@ add_action(
 
 		$blocks = array(
 			'publications'      => 'fsx_render_publications',
-			'publication-cover' => 'fsx_render_cover',
+			'masthead'          => 'fsx_render_masthead',
 			'publication-facts' => 'fsx_render_facts',
 			'enquiry-form'      => 'fsx_render_enquiry_form',
 			'horizon'           => 'fsx_render_horizon',

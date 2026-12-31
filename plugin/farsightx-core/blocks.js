@@ -2,7 +2,7 @@
 ( function ( blocks, el, editor, ServerSideRender ) {
 	var titles = {
 		publications: 'Publications',
-		'publication-cover': 'Publication cover',
+		masthead: 'Publication masthead',
 		'publication-facts': 'Publication advertising details',
 		'enquiry-form': 'Advertising enquiry form',
 		horizon: 'Horizon artwork',

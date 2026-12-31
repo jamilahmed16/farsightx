@@ -11,11 +11,11 @@
 
 <!-- wp:group {"align":"wide","className":"fsx-hero__copy","layout":{"type":"default"}} -->
 <div class="wp-block-group alignwide fsx-hero__copy"><!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">We own the publications. You reach their readers.</h1>
+<h1 class="wp-block-heading">We don't follow the horizon. We define it.</h1>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"fontSize":"lead"} -->
-<p class="has-lead-font-size">FarSightX Media Group publishes its own titles and sells advertising in all of them.</p>
+<p class="has-lead-font-size">FarSightX Media Group owns and runs specialist digital magazines. Your brand can reach the readers of one, or of all of them.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
@@ -41,7 +41,7 @@
 
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"0","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull" style="padding-top:0;padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:heading {"align":"wide"} -->
-<h2 class="wp-block-heading alignwide">Four ways to advertise</h2>
+<h2 class="wp-block-heading alignwide">Four ways to reach our readers</h2>
 <!-- /wp:heading -->
 
 <!-- wp:spacer {"height":"1rem"} -->

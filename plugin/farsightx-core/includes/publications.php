@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function fsx_fields() {
 	return array(
+		'fsx_niche'    => array( __( 'Subject line', 'farsightx-core' ), __( 'Shown under the name. For example: Gear, training, performance.', 'farsightx-core' ) ),
 		'fsx_audience' => array( __( 'Who reads it', 'farsightx-core' ), __( 'One sentence an advertiser would care about.', 'farsightx-core' ) ),
 		'fsx_reach'    => array( __( 'Monthly reach', 'farsightx-core' ), __( 'Use a figure you can evidence, with its source and month.', 'farsightx-core' ) ),
 		'fsx_formats'  => array( __( 'Advertising available', 'farsightx-core' ), __( 'For example: display, sponsored articles, newsletter.', 'farsightx-core' ) ),
@@ -61,6 +62,11 @@ add_action(
  */
 function fsx_details_box( $post ) {
 	wp_nonce_field( 'fsx_details', 'fsx_details_nonce' );
+	printf(
+		'<p><label for="fsx_accent"><strong>%s</strong></label><br><input type="color" id="fsx_accent" name="fsx_accent" value="%s"></p>',
+		esc_html__( 'Accent color', 'farsightx-core' ),
+		esc_attr( fsx_accent( $post->ID ) )
+	);
 	foreach ( fsx_fields() as $key => $field ) {
 		printf(
 			'<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%5$s" id="%1$s" name="%1$s" value="%3$s"><span class="description">%4$s</span></p>',
@@ -79,12 +85,6 @@ add_action(
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
-		// Give each publication one of the four stand-in covers, and keep it.
-		if ( ! get_post_meta( $post_id, '_fsx_field', true ) && 'auto-draft' !== get_post_status( $post_id ) ) {
-			$next = (int) get_option( 'fsx_next_field', 0 );
-			update_post_meta( $post_id, '_fsx_field', $next % 4 + 1 );
-			update_option( 'fsx_next_field', $next + 1, false );
-		}
 		if ( ! isset( $_POST['fsx_details_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['fsx_details_nonce'] ), 'fsx_details' ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
@@ -93,6 +93,8 @@ add_action(
 			$value = 'fsx_url' === $key ? esc_url_raw( $raw, array( 'http', 'https' ) ) : sanitize_text_field( $raw );
 			update_post_meta( $post_id, $key, $value );
 		}
+		$accent = isset( $_POST['fsx_accent'] ) ? sanitize_hex_color( wp_unslash( $_POST['fsx_accent'] ) ) : '';
+		update_post_meta( $post_id, 'fsx_accent', $accent ? $accent : FSX_GOLD );
 	}
 );
 
@@ -115,21 +117,38 @@ function fsx_get_publications() {
 }
 
 /**
- * The publication's cover: its featured image, or stand-in artwork from the theme.
+ * The publication's one accent color.
  *
- * @param int    $post_id Publication.
- * @param string $loading Loading attribute.
+ * @param int $post_id Publication.
+ * @return string Hex color.
+ */
+function fsx_accent( $post_id ) {
+	$accent = sanitize_hex_color( (string) get_post_meta( $post_id, 'fsx_accent', true ) );
+	return $accent ? $accent : FSX_GOLD;
+}
+
+/**
+ * Black or white, whichever reads better on a color (WCAG contrast).
+ *
+ * @param string $hex Color.
  * @return string
  */
-function fsx_cover_image( $post_id, $loading = 'lazy' ) {
-	if ( has_post_thumbnail( $post_id ) ) {
-		return get_the_post_thumbnail( $post_id, 'full', array( 'loading' => $loading ) );
+function fsx_text_on( $hex ) {
+	$hex = ltrim( $hex, '#' );
+	if ( 3 === strlen( $hex ) ) {
+		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
 	}
-	$field = max( 1, min( 4, (int) get_post_meta( $post_id, '_fsx_field', true ) ) );
-	$file  = "assets/images/field-$field.webp";
-	return file_exists( get_theme_file_path( $file ) )
-		? sprintf( '<img src="%s" alt="" width="1600" height="900" loading="%s" decoding="async">', esc_url( get_theme_file_uri( $file ) ), esc_attr( $loading ) )
-		: '';
+	$light = 0;
+	foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+		$c      = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+		$light += $weight * ( $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 ) );
+	}
+	return $light > 0.179 ? '#0a0a0a' : '#ffffff';
+}
+
+/** The network line every masthead carries. */
+function fsx_byline() {
+	return '<p class="fsx-byline">A <span>FarSightX</span> Publication</p>';
 }
 
 /**
@@ -172,30 +191,46 @@ function fsx_render_publications() {
 	$html = '';
 	$tag  = is_front_page() ? 'h3' : 'h2'; // Under a section heading on the front page, directly under the title elsewhere.
 	foreach ( $items as $item ) {
-		$reach = get_post_meta( $item->ID, 'fsx_reach', true );
+		$niche = get_post_meta( $item->ID, 'fsx_niche', true );
 		$html .= sprintf(
-			'<li class="fsx-pub"><div class="fsx-pub__frame">%1$s</div><%6$s class="fsx-pub__title"><a href="%2$s">%3$s</a></%6$s>%4$s%5$s</li>',
-			fsx_cover_image( $item->ID ),
+			'<li class="fsx-pub" style="--accent:%1$s">%2$s<%3$s class="fsx-pub__title"><a href="%4$s">%5$s</a></%3$s>%6$s%7$s</li>',
+			esc_attr( fsx_accent( $item->ID ) ),
+			fsx_byline(),
+			$tag,
 			esc_url( get_permalink( $item ) ),
 			esc_html( get_the_title( $item ) ),
-			$item->post_excerpt ? '<p>' . esc_html( $item->post_excerpt ) . '</p>' : '',
-			$reach ? '<p class="fsx-pub__reach">' . esc_html( $reach ) . '</p>' : '',
-			$tag
+			$niche ? '<p class="fsx-pub__niche">' . esc_html( $niche ) . '</p>' : '',
+			$item->post_excerpt ? '<p class="fsx-pub__text">' . esc_html( $item->post_excerpt ) . '</p>' : ''
 		);
 	}
 	return '<div ' . fsx_wrap() . '><ul class="fsx-pubs" role="list">' . $html . '</ul></div>';
 }
 
 /**
- * Block: cover of the current publication.
+ * Block: masthead of the current publication, including the page's main heading.
  *
  * @param array    $attributes Attributes.
  * @param string   $content    Content.
  * @param WP_Block $block      Block.
  */
-function fsx_render_cover( $attributes, $content, $block ) {
+function fsx_render_masthead( $attributes, $content, $block ) {
 	$id = fsx_block_publication( $block );
-	return $id ? '<figure ' . fsx_wrap( 'fsx-cover' ) . '>' . fsx_cover_image( $id, 'eager' ) . '</figure>' : fsx_editor_hint( __( 'Publication cover', 'farsightx-core' ) );
+	if ( ! $id ) {
+		return fsx_editor_hint( __( 'Publication masthead', 'farsightx-core' ) );
+	}
+	$niche = get_post_meta( $id, 'fsx_niche', true );
+	return sprintf(
+		'<div %s>%s<h1>%s</h1>%s</div>',
+		get_block_wrapper_attributes(
+			array(
+				'class' => 'fsx-masthead has-global-padding',
+				'style' => '--accent:' . fsx_accent( $id ),
+			)
+		),
+		fsx_byline(),
+		esc_html( get_the_title( $id ) ),
+		$niche ? '<p class="fsx-pub__niche">' . esc_html( $niche ) . '</p>' : ''
+	);
 }
 
 /**
@@ -210,10 +245,11 @@ function fsx_render_facts( $attributes, $content, $block ) {
 	if ( ! $id ) {
 		return fsx_editor_hint( __( 'Publication advertising details', 'farsightx-core' ) );
 	}
-	$rows = '';
+	$accent = fsx_accent( $id );
+	$rows   = '';
 	foreach ( fsx_fields() as $key => $field ) {
 		$value = get_post_meta( $id, $key, true );
-		if ( ! $value ) {
+		if ( ! $value || 'fsx_niche' === $key ) {
 			continue;
 		}
 		$shown = 'fsx_url' === $key
@@ -222,9 +258,11 @@ function fsx_render_facts( $attributes, $content, $block ) {
 		$rows .= '<div><dt>' . esc_html( $field[0] ) . '</dt><dd>' . $shown . '</dd></div>';
 	}
 	return sprintf(
-		'<div %s>%s<p class="fsx-facts__cta"><a class="wp-element-button" href="%s">%s</a></p></div>',
+		'<div %s>%s<p class="fsx-facts__cta"><a class="wp-element-button" style="background:%s;color:%s" href="%s">%s</a></p></div>',
 		fsx_wrap(),
 		$rows ? '<dl class="fsx-facts">' . $rows . '</dl>' : '',
+		esc_attr( $accent ),
+		esc_attr( fsx_text_on( $accent ) ),
 		esc_url( add_query_arg( 'interested_in', $id, home_url( '/advertise/' ) ) . '#enquiry' ),
 		/* translators: %s: publication name. */
 		esc_html( sprintf( __( 'Advertise in %s', 'farsightx-core' ), get_the_title( $id ) ) )
@@ -233,5 +271,5 @@ function fsx_render_facts( $attributes, $content, $block ) {
 
 /** Block: the layered horizon behind the home page heading. The theme's stylesheet draws it. */
 function fsx_render_horizon() {
-	return '<div ' . fsx_wrap( 'fsx-horizon' ) . ' aria-hidden="true"><div class="fsx-scene"><div class="fsx-scene__far"></div><div class="fsx-scene__beacon"></div><div class="fsx-scene__near"></div></div></div>';
+	return '<div ' . fsx_wrap( 'fsx-horizon' ) . ' aria-hidden="true"><div class="fsx-scene"><div class="fsx-scene__far"></div><div class="fsx-scene__near"></div></div></div>';
 }
