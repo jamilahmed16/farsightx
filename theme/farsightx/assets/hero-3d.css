@@ -33,6 +33,8 @@
 .fsx-points a { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: .5rem 1.25rem; background: var(--glass); border: 1px solid var(--glass-line); border-top: 2px solid var(--wp--preset--color--gold-light); color: var(--wp--preset--color--white); text-decoration: none; text-transform: uppercase; font-weight: 700; font-size: 1.125rem; line-height: 1.15; transition: border-color .25s, box-shadow .25s; }
 .fsx-points a:hover { border-color: var(--wp--preset--color--gold-light); box-shadow: 0 0 28px rgb(212 168 64 / .18); }
 .fsx-points a:focus-visible { outline: 2px solid var(--wp--preset--color--gold-light); outline-offset: 3px; }
+.fsx-points span { margin-top: .3rem; font-size: .9375rem; font-weight: 400; text-transform: none; color: var(--wp--preset--color--text); }
+@media (max-width: 720px), (max-height: 720px) { .fsx-points span { display: none; } }
 .fsx-points small { display: block; margin-top: .35rem; font-size: .8125rem; font-weight: 400; text-transform: none; color: #b5b0a6; }
 .fsx-points .is-live small { color: var(--wp--preset--color--gold-light); }
 @media (max-width: 720px) {
@@ -46,5 +48,8 @@
 	.fsx-points a { padding: .2rem .8rem; font-size: clamp(.75rem, 3.6vw, .875rem); }
 	.fsx-points small { margin-top: 0; font-size: .75rem; }
 }
+/* The cube already shows every magazine, so the plain list is only for visitors without 3D. */
+@media (min-height: 480px) { .has-fsx-3d .fsx-hero.is-3d + .wp-block-group:has(.fsx-pubs) { display: none; } }
+.fsx-points__mark { position: absolute; bottom: 100vh; bottom: 100svh; left: 0; }
 /* A phone turned sideways after the page loaded. */
 @media (max-height: 479px) { .fsx-points ul { display: none; } }

@@ -17,10 +17,10 @@
 		return;
 	}
 
-	/* The names come from the publications list further down the page. */
+	/* The names come from the publications list below, which the cube replaces while the 3D runs. */
 	var pubs = [].slice.call( document.querySelectorAll( '.fsx-pub' ), 0, 16 ).map( function ( el ) {
-		var link = el.querySelector( 'a' );
-		return { name: link.textContent, url: link.href, live: ! el.closest( '.fsx-pubs--soon' ) };
+		var link = el.querySelector( 'a' ), niche = el.querySelector( '.fsx-pub__niche' );
+		return { name: link.textContent, url: link.href, niche: niche ? niche.textContent : '', live: ! el.closest( '.fsx-pubs--soon' ) };
 	} );
 	if ( pubs.length < 2 ) {
 		return;
@@ -156,7 +156,7 @@
 	stage.appendChild( copy );
 	var points = document.createElement( 'div' );
 	points.className = 'fsx-points';
-	points.innerHTML = '<p class="fsx-points__title"></p><ul role="list"></ul>';
+	points.innerHTML = '<h2 class="fsx-points__title"></h2><ul role="list"></ul>';
 	var words = [ 'Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten' ];
 	points.firstChild.textContent = ( words[ pubs.length ] || pubs.length ) + ' magazines. One group.';
 	pubs.forEach( function ( pub ) {
@@ -166,6 +166,9 @@
 		a.href = pub.url;
 		a.textContent = pub.name;
 		s.textContent = pub.live ? 'Live now' : 'Launching soon';
+		if ( pub.niche ) {
+			a.appendChild( document.createElement( 'span' ) ).textContent = pub.niche;
+		}
 		a.appendChild( s );
 		li.className = pub.live ? 'is-live' : '';
 		li.appendChild( a );
@@ -173,6 +176,14 @@
 		pub.li = li;
 	} );
 	stage.appendChild( points );
+	/* Links to the list land on the cube instead. */
+	var listTitle = document.getElementById( 'publications' ), mark = document.createElement( 'span' );
+	mark.className = 'fsx-points__mark';
+	hero.appendChild( mark );
+	if ( listTitle ) {
+		listTitle.removeAttribute( 'id' );
+		mark.id = 'publications';
+	}
 
 	/* ---------- Geometry ---------- */
 	var small = Math.min( innerWidth, innerHeight ) < 700;
@@ -307,12 +318,14 @@
 	function cubeNow( narrow, p, bandTop ) {
 		var show = ease( .42, .7, p ) * ( band ? ease( .72, 1.02, bandTop ) : 1 );
 		if ( ! cube || ! stops.length || show < .01 ) { return null; }
-		var at = stops.map( function ( s ) { var b = s.el.getBoundingClientRect(); return s.is === '.fsx-hero' ? b.bottom - H : b.top + b.height / 2 - H / 2; } ), n = 0, t, a, b, out = {};
-		while ( n < stops.length - 1 && at[ n + 1 ] <= 0 ) { n++; }
-		a = stop( stops[ n ], narrow );
-		b = stop( stops[ Math.min( n + 1, stops.length - 1 ) ], narrow );
-		t = n < stops.length - 1 ? ease( n ? .15 : .05, n ? .85 : .6, -at[ n ] / Math.max( 1, at[ n + 1 ] - at[ n ] ) ) : 0;
+		var on = stops.filter( function ( s ) { return s.el.offsetHeight; } ), at = on.map( function ( s ) { var b = s.el.getBoundingClientRect(); return s.is === '.fsx-hero' ? b.bottom - H : b.top + b.height / 2 - H / 2; } ), n = 0, t, a, b, out = {};
+		while ( n < on.length - 1 && at[ n + 1 ] <= 0 ) { n++; }
+		a = stop( on[ n ], narrow );
+		b = stop( on[ Math.min( n + 1, on.length - 1 ) ], narrow );
+		t = n < on.length - 1 ? ease( n ? .15 : .05, n ? .85 : .6, -at[ n ] / Math.max( 1, at[ n + 1 ] - at[ n ] ) ) : 0;
 		Object.keys( a ).forEach( function ( k ) { out[ k ] = a[ k ] + ( b[ k ] - a[ k ] ) * t; } );
+		/* The cube comes apart and closes again on its way from the magazines to the next section. */
+		if ( n === 0 && ! a.open && ! b.open ) { out.open = Math.sin( Math.PI * t ); }
 		out.alpha *= show;
 		return out;
 	}
@@ -414,6 +427,7 @@
 		lost = true;
 		canvas.remove();
 		hero.classList.remove( 'is-3d' );
+		if ( listTitle ) { mark.remove(); listTitle.id = 'publications'; }
 		document.documentElement.classList.remove( 'has-fsx-3d' );
 	} );
 	go();
