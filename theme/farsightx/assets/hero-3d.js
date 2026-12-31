@@ -140,6 +140,14 @@
 		return;
 	}
 
+	/* The cube is an extra: without it, the rest of the scene still runs. */
+	var cube = null;
+	try {
+		cube = window.fsxLattice ? window.fsxLattice( gl, program, Math.min( innerWidth, innerHeight ) < 700 ) : null;
+	} catch ( e ) {
+		window.console && console.warn( e.message );
+	}
+
 	/* ---------- Page structure ---------- */
 	var stage = document.createElement( 'div' );
 	stage.className = 'fsx-stage';
@@ -220,10 +228,14 @@
 		gl.bufferData( gl.ARRAY_BUFFER, data, gl.STATIC_DRAW );
 		traced = true;
 	}
-	if ( logo && logo.complete && logo.naturalWidth ) {
+	function ready() {
 		trace();
+		if ( cube && traced ) { cube.name( logo ); }
+	}
+	if ( logo && logo.complete && logo.naturalWidth ) {
+		ready();
 	} else if ( logo ) {
-		logo.addEventListener( 'load', trace );
+		logo.addEventListener( 'load', ready );
 	}
 	var NX = small ? 120 : 220, NY = small ? 160 : 220, grid = [], tris = [];
 	for ( j = 0; j <= NY; j++ ) {
@@ -271,6 +283,40 @@
 			var x = soon.length > 1 ? n / ( soon.length - 1 ) : .5;
 			put( p, .09 + x * .82, .68 + ( n % 2 ? .1 : 0 ) + Math.pow( x * 2 - 1, 2 ) * .03, Math.min( 210, W * .82 / soon.length * 1.8 ), n % 2 === 0 );
 		} );
+	}
+
+	/* ---------- The cube's path through the middle sections ---------- */
+	var stops = [ '.fsx-pubs', '.fsx-why', '.fsx-formats', '.fsx-steps', '.fsx-faq' ].map( function ( q ) {
+		var el = document.querySelector( q );
+		return el && { is: q, el: el.closest( '.wp-block-group.alignfull' ) || el, slot: el.querySelector( '.fsx-slot' ), list: el };
+	} ).filter( Boolean );
+	function stop( s, narrow ) {
+		var loose = Math.min( W * ( narrow ? .62 : .34 ), H * .5 ), box;
+		if ( s.is === '.fsx-why' && s.slot ) {
+			box = s.slot.getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2, size: Math.min( box.width, box.height ) * ( narrow ? .28 : .335 ), open: 0, alpha: 1 };
+		}
+		if ( s.is === '.fsx-steps' ) {
+			box = s.list.getBoundingClientRect();
+			return { x: narrow ? W / 2 : box.right - box.width * .2, y: box.top - ( narrow ? 40 : 70 ), size: narrow ? W * .2 : 140, open: narrow ? .8 : .5, alpha: narrow ? .5 : .85 };
+		}
+		if ( s.is === '.fsx-faq' && ! narrow ) {
+			box = s.list.parentNode.getBoundingClientRect();
+			return { x: box.left + Math.max( box.width * .17, 140 ), y: box.bottom - 95, size: 98, open: 0, alpha: 1 };
+		}
+		return { x: W / 2, y: H * .5, size: loose, open: 1, alpha: s.is === '.fsx-formats' ? .95 : .55 };
+	}
+	function cubeNow( narrow, gone, bandTop ) {
+		var show = ease( .85, 1.2, gone ) * ( band ? ease( .72, 1.02, bandTop ) : 1 );
+		if ( ! cube || ! stops.length || show < .01 ) { return null; }
+		var at = stops.map( function ( s ) { var b = s.el.getBoundingClientRect(); return b.top + b.height / 2 - H / 2; } ), n = 0, t, a, b, out = {};
+		while ( n < stops.length - 1 && at[ n + 1 ] <= 0 ) { n++; }
+		a = stop( stops[ n ], narrow );
+		b = stop( stops[ Math.min( n + 1, stops.length - 1 ) ], narrow );
+		t = n < stops.length - 1 ? ease( .15, .85, -at[ n ] / Math.max( 1, at[ n + 1 ] - at[ n ] ) ) : 0;
+		Object.keys( a ).forEach( function ( k ) { out[ k ] = a[ k ] + ( b[ k ] - a[ k ] ) * t; } );
+		out.alpha *= show;
+		return out;
 	}
 
 	/* ---------- Drawing ---------- */
@@ -349,6 +395,8 @@
 		gl.uniform1f( dust.u.uMarkSize, traced ? ( narrow ? .86 : Math.min( .72, 640 / W * 2 ) ) : 0 );
 		gl.uniform1f( dust.u.uDpr, dpr );
 		gl.drawArrays( gl.POINTS, 0, count );
+		var now3d = cubeNow( narrow, 1 - box.bottom / H, band ? band.getBoundingClientRect().top / H : 2 );
+		if ( now3d ) { cube.draw( now3d, W, H, clock, look ); }
 		gl.depthMask( true );
 		go();
 	}

@@ -44,39 +44,49 @@
 <!-- /wp:group -->
 
 <!-- wp:group {"align":"full","className":"fsx-why","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull fsx-why" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:columns {"align":"wide","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|60"}}}} -->
-<div class="wp-block-columns alignwide"><!-- wp:column {"width":"40%"} -->
-<div class="wp-block-column" style="flex-basis:40%"><!-- wp:heading -->
+<div class="wp-block-group alignfull fsx-why" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)"><!-- wp:columns {"verticalAlignment":"center","align":"wide"} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"50%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:50%"><!-- wp:heading -->
 <h2 class="wp-block-heading">Reach people while they are choosing what to buy</h2>
 <!-- /wp:heading --></div>
 <!-- /wp:column -->
 
-<!-- wp:column {"width":"60%"} -->
-<div class="wp-block-column" style="flex-basis:60%"><!-- wp:heading {"level":3} -->
+<!-- wp:column {"verticalAlignment":"center","width":"50%","className":"fsx-slot"} -->
+<div class="wp-block-column is-vertically-aligned-center fsx-slot" style="flex-basis:50%"></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:group {"align":"wide","className":"fsx-cards","layout":{"type":"default"}} -->
+<div class="wp-block-group alignwide fsx-cards"><!-- wp:group {"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading">One subject per magazine</h3>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
 <p>Your advertising sits beside articles about the things you sell, not general news.</p>
-<!-- /wp:paragraph -->
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:heading {"level":3} -->
+<!-- wp:group {"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading">Written for buyers</h3>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
 <p>Reviews, comparisons and buying guides bring in readers who are already weighing up a purchase.</p>
-<!-- /wp:paragraph -->
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:heading {"level":3} -->
+<!-- wp:group {"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading">Sponsored means labelled</h3>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
 <p>We mark every paid article as sponsored, so readers know what they are reading and can trust it.</p>
 <!-- /wp:paragraph --></div>
-<!-- /wp:column --></div>
-<!-- /wp:columns --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
 <!-- /wp:group -->
 
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->
