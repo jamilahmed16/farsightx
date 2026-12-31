@@ -15,8 +15,7 @@
 .has-fsx-3d .fsx-faq .wp-block-details:last-child { border-bottom: 0; }
 /* Room for the cube. */
 .has-fsx-3d .fsx-slot { min-height: min(56vh, 30rem); }
-.has-fsx-3d .wp-block-group.alignfull:has(> * > .fsx-faq) { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
-.has-fsx-3d .wp-block-group.alignfull:has(> * > .fsx-faq) > * { width: 100%; }
+@media (min-width: 782px) { .has-fsx-3d .wp-block-group.alignfull:has(> * > .fsx-faq) { min-height: 100vh; min-height: 100svh; box-sizing: border-box; } }
 @media (min-width: 782px) { .has-fsx-3d .wp-block-columns:has(> .fsx-faq) { min-height: 25rem; } }
 .has-fsx-3d .fsx-band { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
 .has-fsx-3d .fsx-band > * { width: 100%; }
