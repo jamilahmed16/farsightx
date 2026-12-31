@@ -20,7 +20,7 @@
 	/* The names come from the publications list further down the page. */
 	var pubs = [].slice.call( document.querySelectorAll( '.fsx-pub' ), 0, 16 ).map( function ( el ) {
 		var link = el.querySelector( 'a' );
-		return { name: link.textContent, url: link.href, live: ! el.closest( '.fsx-pubs--soon' ), accent: el.style.getPropertyValue( '--accent' ) };
+		return { name: link.textContent, url: link.href, live: ! el.closest( '.fsx-pubs--soon' ) };
 	} );
 	if ( pubs.length < 2 ) {
 		return;
@@ -268,7 +268,7 @@
 		hub = narrow ? { x: W / 2, y: SH * .27, size: Math.min( 58, SH * .075 ) } : { x: W / 2, y: top + step * rows / 2 - gap / 2, size: Math.min( W * .092, SH * .17 ) };
 		pubs.forEach( function ( p, n ) {
 			var side = n % 2 ? 1 : -1, row = Math.floor( n / 2 ), x = side < 0 ? left : left + wide - plate, y = top + row * step, mid = y + tall / 2, edge = side < 0 ? x + plate : x;
-			p.li.style.cssText = '--accent:' + p.accent + ';left:' + x + 'px;top:' + y + 'px;width:' + plate + 'px;height:' + tall + 'px';
+			p.li.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + plate + 'px;height:' + tall + 'px';
 			if ( narrow ) {
 				if ( row === rows - 1 || n + 2 >= pubs.length ) { wires.push( [ [ W / 2 + side * 5, hub.y + hub.size ], [ W / 2 + side * 5, mid ], [ edge, mid ] ] ); } else { wires.push( [ [ W / 2 + side * 5, mid ], [ edge, mid ] ] ); }
 				return;
