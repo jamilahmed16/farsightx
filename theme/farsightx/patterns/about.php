@@ -16,7 +16,7 @@
 <!-- /wp:spacer -->
 
 <!-- wp:paragraph {"fontSize":"lead"} -->
-<p class="has-lead-font-size">FarSightX is an AI-native digital media group. We publish specialist magazines, starting with sports: gear, training and fantasy sports.</p>
+<p class="has-lead-font-size">FarSightX is an AI-native digital media group. We own and publish specialist magazines, each with its own niche and readers. Brands work with us to advertise in one magazine or across the group.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
