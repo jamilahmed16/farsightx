@@ -17,7 +17,13 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'farsightx', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
+		$version = wp_get_theme()->get( 'Version' );
+		wp_enqueue_style( 'farsightx', get_stylesheet_uri(), array(), $version );
+		// The 3D hero. Without it, or where a device cannot run it, the image hero shows.
+		if ( is_front_page() ) {
+			wp_enqueue_style( 'farsightx-hero-3d', get_theme_file_uri( 'assets/hero-3d.css' ), array( 'farsightx' ), $version );
+			wp_enqueue_script( 'farsightx-hero-3d', get_theme_file_uri( 'assets/hero-3d.js' ), array(), $version, array( 'strategy' => 'defer' ) );
+		}
 	}
 );
 
