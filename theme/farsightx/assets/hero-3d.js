@@ -1,7 +1,7 @@
 /*
  * FarSightX 3D scene, behind the whole home page. Plain WebGL, no library.
  * On scroll: a gold horizon gathers into one light per publication, opens into a field of
- * dust behind the sections, then returns as the horizon with the X above it.
+ * dust behind the sections, then returns as the horizon with the FarSightX logo above it.
  */
 ( function () {
 	var hero = document.querySelector( '.fsx-hero' );
@@ -81,7 +81,7 @@
 		);
 		dust = program(
 			TERRAIN + [
-				'attribute vec2 aUv; attribute vec4 aRnd; attribute vec3 aTo;',
+				'attribute vec2 aUv; attribute vec4 aRnd; attribute vec3 aTo; attribute vec4 aMark;',
 				'uniform vec3 uPoint[16]; uniform vec2 uPx, uMark; uniform float uDpr, uSun, uField, uEnd, uScroll, uShift, uMarkSize; varying vec3 vC;', SUN,
 				'void main(){',
 				'  vec2 g = ground(aUv); float h = 0., z = g.y, back = 0.;',
@@ -120,15 +120,13 @@
 				'  float spark = smoothstep(.07, .0, abs(fract(t - uTime * (.03 + .012 * mod(id, 3.)) + id * .31) - .5));',
 				'  F = mix(F, vec2(ax, ay) + (aRnd.xy - .5) * 3. / uPx, aTo.z); fc = mix(fc, GOLD * .22 + HOT * spark * .8, aTo.z); fs = mix(fs, 1.15 + spark, aTo.z);',
 				'  pos = mix(pos, F, f) + vec2(sin(aRnd.z * 6.28), cos(aRnd.y * 6.28)) * .18 * sin(f * 3.1416); col = mix(col, fc, f); size = mix(size, fs, f);',
-				/* Returning: the horizon, with the X from the logo turning above it. */
-				'  float e = smoothstep(aRnd.z * .4, aRnd.z * .4 + .6, uEnd); float mark = step(.5, aRnd.w);',
-				'  float side = aRnd.x < .5 ? -1. : 1.; float up = aRnd.y * 2. - 1.; float q = fract(aRnd.w * 13.7); vec2 cut = vec2(aRnd.z * 2. - 1., fract(aRnd.x * 37.1) * 2. - 1.);',
-				/* Two thirds of the dust draws the edges, the rest fills the faces. */
-				'  if (q < .4) { cut = sign(cut) + (vec2(fract(aRnd.y * 91.7), fract(aRnd.z * 53.3)) - .5) * .07; } else if (q < .72) { cut.y = sign(cut.y); } else { cut.x = sign(cut.x); }',
-				'  if (q > .34 && q < .4) { up = sign(up); cut = vec2(aRnd.z * 2. - 1., sign(aRnd.x * 4. - floor(aRnd.x * 4.) - .5)); }',
-				'  vec3 X = vec3(side * up * .6 + cut.x * .2, up, cut.y * .15); float turn = sin(uTime * .35) * .55 + uLook.x * .35; X.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * X.xz;',
-				'  float depth = 3.4 / (3.4 - X.z); vec2 M = uMark + vec2(X.x / uAspect, X.y) * uMarkSize * depth; float shine = smoothstep(.86, 1., sin(up * 2.2 + side + uTime * .9));',
-				'  vec3 mc = mix(GOLD, HOT, .25 + shine * .75) * (q < .4 ? .5 : .17) * (.55 + .45 * depth) * (1. + shine * 1.3);',
+				/* Returning: the horizon, with the logo turning gently above it. */
+				'  float e = smoothstep(aRnd.z * .4, aRnd.z * .4 + .6, uEnd); float mark = step(.5, aRnd.w) * step(.001, uMarkSize);',
+				/* aMark: place in the logo, depth, and whether it is an outline (1) or fill (0), plus 2 for the gold X. */
+				'  float gold = step(1.5, aMark.w), edge = aMark.w - gold * 2.;',
+				'  vec3 X = aMark.xyz; float turn = sin(uTime * .3) * .26 + uLook.x * .14; X.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * X.xz;',
+				'  float depth = 3.4 / (3.4 - X.z); vec2 M = uMark + vec2(X.x, X.y * uAspect) * uMarkSize * depth; float shine = smoothstep(.97, 1., sin(aMark.x * 1.6 - uTime * .7));',
+				'  vec3 mc = mix(vec3(.93, .90, .84), mix(GOLD, HOT, .22) * 1.25, gold) * mix(.34, .5, edge) * (.45 + .55 * step(0., aMark.z)) * (1. + shine * .9);',
 				'  vec2 E = mix(a, M, mark); pos = mix(pos, E, e) + vec2(cos(aRnd.w * 90.), sin(aRnd.x * 90.)) * .16 * sin(e * 3.1416);',
 				'  col = mix(col, mix(landCol * 1.7, mc, mark), e); size = mix(size, mix(landSize, 1.5, mark), e);',
 				'  float solid = max((1. - step(.02, m)) * (1. - step(.02, f)), step(.98, e) * (1. - mark));',
@@ -179,15 +177,54 @@
 		return next && next.live === pubs[ n ].live && ( ! small || ( pubs[ n ].live ? n : n - first ) % 2 === 0 );
 	}
 	var COUNT = small ? 34000 : 90000;
-	var data = new Float32Array( COUNT * 9 );
+	var data = new Float32Array( COUNT * 13 );
 	var i, j;
 	for ( i = 0; i < COUNT; i++ ) {
 		var to = i % pubs.length;
-		data.set( [ Math.random(), Math.random(), Math.random(), Math.random(), Math.random(), Math.random(), to, ( to + 1 ) % pubs.length, Math.random() < .2 && joined( to ) ? 1 : 0 ], i * 9 );
+		data.set( [ Math.random(), Math.random(), Math.random(), Math.random(), Math.random(), Math.random(), to, ( to + 1 ) % pubs.length, Math.random() < .2 && joined( to ) ? 1 : 0 ], i * 13 );
 	}
 	var dustBuf = gl.createBuffer();
 	gl.bindBuffer( gl.ARRAY_BUFFER, dustBuf );
 	gl.bufferData( gl.ARRAY_BUFFER, data, gl.STATIC_DRAW );
+	/* Trace the page's own logo image, so the dust forms exactly that lettering. */
+	var logo = document.querySelector( '.fsx-logo img' ), traced = false;
+	function trace() {
+		var w = 1400, h = Math.round( w * logo.naturalHeight / logo.naturalWidth ), c = document.createElement( 'canvas' ), px, fill = [], line = [], x, y;
+		c.width = w;
+		c.height = h;
+		try {
+			c = c.getContext( '2d' );
+			c.drawImage( logo, 0, 0, w, h );
+			px = c.getImageData( 0, 0, w, h ).data;
+		} catch ( e ) {
+			return;
+		}
+		function solid( X, Y ) { return X >= 0 && Y >= 0 && X < w && Y < h && px[ ( Y * w + X ) * 4 + 3 ] > 127; }
+		for ( y = 0; y < h; y++ ) {
+			for ( x = 0; x < w; x++ ) {
+				if ( solid( x, y ) ) {
+					( solid( x - 1, y ) && solid( x + 1, y ) && solid( x, y - 1 ) && solid( x, y + 1 ) ? fill : line ).push( x, y );
+				}
+			}
+		}
+		if ( ! fill.length || ! line.length ) {
+			return;
+		}
+		for ( var n = 0; n < COUNT; n++ ) {
+			var edge = Math.random() < .5, from = edge ? line : fill, at = Math.floor( Math.random() * from.length / 2 ) * 2, o = ( from[ at + 1 ] * w + from[ at ] ) * 4;
+			/* Outlines run around the front and back, with a little dust on the sides between them. */
+			var z = edge && Math.random() < .2 ? Math.random() * 2 - 1 : Math.random() < .68 ? 1 : -1;
+			data.set( [ ( from[ at ] + Math.random() ) / w * 2 - 1, ( h / 2 - from[ at + 1 ] - Math.random() ) / w * 2, z * .035, ( edge ? 1 : 0 ) + ( px[ o ] - px[ o + 2 ] > 60 ? 2 : 0 ) ], n * 13 + 9 );
+		}
+		gl.bindBuffer( gl.ARRAY_BUFFER, dustBuf );
+		gl.bufferData( gl.ARRAY_BUFFER, data, gl.STATIC_DRAW );
+		traced = true;
+	}
+	if ( logo && logo.complete && logo.naturalWidth ) {
+		trace();
+	} else if ( logo ) {
+		logo.addEventListener( 'load', trace );
+	}
 	var NX = small ? 120 : 220, NY = small ? 160 : 220, grid = [], tris = [];
 	for ( j = 0; j <= NY; j++ ) {
 		for ( i = 0; i <= NX; i++ ) {
@@ -243,7 +280,7 @@
 	function use( prog, buf, stride, attrs ) {
 		gl.useProgram( prog.p );
 		gl.bindBuffer( gl.ARRAY_BUFFER, buf );
-		for ( var n = 0; n < 3; n++ ) { gl.disableVertexAttribArray( n ); }
+		for ( var n = 0; n < 4; n++ ) { gl.disableVertexAttribArray( n ); }
 		attrs.forEach( function ( a ) {
 			var loc = gl.getAttribLocation( prog.p, a[ 0 ] );
 			gl.enableVertexAttribArray( loc );
@@ -283,7 +320,7 @@
 			gl.uniform1f( s.u.uIntro, .25 + .75 * intro );
 			gl.uniform1f( s.u.uMorph, s === dust ? morph : morph * ( 1 - end ) );
 			gl.uniform1f( s.u.uHorizon, narrow ? .3 : .22 );
-			gl.uniform1f( s.u.uSun, narrow ? .25 : .42 );
+			gl.uniform1f( s.u.uSun, ( narrow ? .25 : .42 ) * ( 1 - end ) );
 			gl.uniform2f( s.u.uLook, look[ 0 ], look[ 1 ] );
 		} );
 		gl.viewport( 0, 0, canvas.width, canvas.height );
@@ -301,15 +338,15 @@
 		gl.depthMask( false );
 		gl.enable( gl.BLEND );
 		gl.blendFunc( gl.ONE, gl.ONE );
-		use( dust, dustBuf, 36, [ [ 'aUv', 2, 0 ], [ 'aRnd', 4, 8 ], [ 'aTo', 3, 24 ] ] );
+		use( dust, dustBuf, 52, [ [ 'aUv', 2, 0 ], [ 'aRnd', 4, 8 ], [ 'aTo', 3, 24 ], [ 'aMark', 4, 36 ] ] );
 		gl.uniform3fv( dust.u.uPoint, target );
 		gl.uniform2f( dust.u.uPx, W / 2, H / 2 );
 		gl.uniform1f( dust.u.uField, field );
 		gl.uniform1f( dust.u.uEnd, end );
 		gl.uniform1f( dust.u.uScroll, scrollY / H );
 		gl.uniform1f( dust.u.uShift, gone * 2 );
-		gl.uniform2f( dust.u.uMark, narrow ? 0 : .42, narrow ? .42 : .3 );
-		gl.uniform1f( dust.u.uMarkSize, narrow ? .3 : .46 );
+		gl.uniform2f( dust.u.uMark, 0, narrow ? .5 : .56 );
+		gl.uniform1f( dust.u.uMarkSize, traced ? ( narrow ? .86 : Math.min( .72, 640 / W * 2 ) ) : 0 );
 		gl.uniform1f( dust.u.uDpr, dpr );
 		gl.drawArrays( gl.POINTS, 0, count );
 		gl.depthMask( true );
