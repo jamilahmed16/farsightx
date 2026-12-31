@@ -31,21 +31,22 @@
 .fsx-stage.is-named .fsx-points { visibility: visible; }
 .fsx-points__title { position: absolute; top: clamp(6rem, 14vh, 9rem); left: 0; right: 0; margin: 0; text-align: center; color: var(--wp--preset--color--white); font-weight: 700; font-size: var(--wp--preset--font-size--x-large); line-height: 1.1; }
 .fsx-points ul { list-style: none; margin: 0; padding: 0; }
-.fsx-points li { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: translate(-50%, 0); text-align: center; }
-.fsx-points a { display: block; margin-top: -2rem; padding: 4.1rem .25rem .5rem; color: var(--wp--preset--color--white); text-decoration: none; text-transform: uppercase; font-weight: 700; font-size: 1rem; line-height: 1.2; text-shadow: 0 0 14px #0a0a0a, 0 0 4px #0a0a0a; }
-.fsx-points .is-live a { padding-top: 5rem; font-size: 1.375rem; }
-.fsx-points .is-above { transform: translate(-50%, -100%); }
-.fsx-points .is-above a { margin: 0 0 -2rem; padding: .5rem .25rem 4.1rem; }
-.fsx-points a:hover { color: var(--wp--preset--color--gold-light); }
-.fsx-points a:focus-visible { outline: 2px solid var(--wp--preset--color--gold-light); }
-.fsx-points small { display: block; margin-top: .3rem; font-size: .8125rem; font-weight: 400; text-transform: none; color: #b5b0a6; }
+.fsx-points li { position: absolute; }
+.fsx-points a { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: .5rem 1.25rem; background: color-mix(in srgb, color-mix(in srgb, var(--accent) 12%, #0a0a0a) 78%, transparent); border: 1px solid var(--glass-line); border-top: 2px solid var(--accent); color: var(--wp--preset--color--white); text-decoration: none; text-transform: uppercase; font-weight: 700; font-size: 1.125rem; line-height: 1.15; transition: background .2s, border-color .2s, box-shadow .2s; }
+.fsx-points a:hover { background: color-mix(in srgb, var(--accent) 26%, #0a0a0a); box-shadow: 0 0 28px rgb(212 168 64 / .16); }
+.fsx-points a:focus-visible { outline: 2px solid var(--wp--preset--color--gold-light); outline-offset: 3px; }
+.fsx-points small { display: block; margin-top: .35rem; font-size: .8125rem; font-weight: 400; text-transform: none; color: #b5b0a6; }
 .fsx-points .is-live small { color: var(--wp--preset--color--gold-light); }
 @media (max-width: 720px) {
-	.fsx-points__title { top: 5.5rem; font-size: 1.75rem; }
-	.fsx-points a { margin-top: -1.2rem; padding-top: 2.5rem; font-size: .8125rem; }
-	.fsx-points .is-live a { padding-top: 3rem; font-size: 1rem; }
-	.fsx-points small { margin-top: .1rem; font-size: .75rem; }
+	.fsx-points__title { top: 5.5rem; font-size: min(1.75rem, 7vw); }
+	.fsx-points a { padding: .35rem .7rem; font-size: clamp(.75rem, 3.6vw, .875rem); }
+	.fsx-points small { margin-top: .15rem; font-size: .75rem; }
 	.fsx-stage::before { background: linear-gradient(transparent 32%, rgb(10 10 10 / .72) 50%, rgb(10 10 10 / .82) 75%); }
+}
+@media (max-height: 640px) {
+	.fsx-points__title { top: 3rem; font-size: min(1.75rem, 7vw); }
+	.fsx-points a { padding: .2rem .8rem; font-size: clamp(.75rem, 3.6vw, .875rem); }
+	.fsx-points small { margin-top: 0; font-size: .75rem; }
 }
 /* A phone turned sideways after the page loaded. */
 @media (max-height: 479px) { .fsx-points ul { display: none; } }

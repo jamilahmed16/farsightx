@@ -1,6 +1,6 @@
 /*
  * FarSightX 3D scene, behind the whole home page. Plain WebGL, no library.
- * On scroll: a gold horizon gathers into one light per publication, opens into a field of
+ * On scroll: a gold horizon gathers into a cube joined to every publication, opens into a field of
  * dust behind the sections, then returns as the horizon with the FarSightX logo above it.
  */
 ( function () {
@@ -20,7 +20,7 @@
 	/* The names come from the publications list further down the page. */
 	var pubs = [].slice.call( document.querySelectorAll( '.fsx-pub' ), 0, 16 ).map( function ( el ) {
 		var link = el.querySelector( 'a' );
-		return { name: link.textContent, url: link.href, live: ! el.closest( '.fsx-pubs--soon' ) };
+		return { name: link.textContent, url: link.href, live: ! el.closest( '.fsx-pubs--soon' ), accent: el.style.getPropertyValue( '--accent' ) };
 	} );
 	if ( pubs.length < 2 ) {
 		return;
@@ -82,7 +82,7 @@
 		dust = program(
 			TERRAIN + [
 				'attribute vec2 aUv; attribute vec4 aRnd; attribute vec3 aTo; attribute vec4 aMark;',
-				'uniform vec3 uPoint[16]; uniform vec2 uPx, uMark; uniform float uDpr, uSun, uField, uEnd, uScroll, uShift, uMarkSize; varying vec3 vC;', SUN,
+				'uniform vec3 uHub; uniform vec2 uPx, uMark; uniform float uDpr, uSun, uField, uEnd, uScroll, uMarkSize; varying vec3 vC;', SUN,
 				'void main(){',
 				'  vec2 g = ground(aUv); float h = 0., z = g.y, back = 0.;',
 				/* The land is only worked out while it can be seen. */
@@ -101,24 +101,21 @@
 				'  float stay = step(.86, aRnd.w);',
 				'  float m = smoothstep(aRnd.x * .42, aRnd.x * .42 + .58, uMorph) * (1. - stay);',
 				'  vec3 landCol = col; float landSize = size;',
-				'  vec3 A = uPoint[int(aTo.x)], B = uPoint[int(aTo.y)]; A.y += uShift; B.y += uShift; float ang = aRnd.y * 6.2832 + uTime * (.12 + .5 * aRnd.z); float r = A.z * (.12 + pow(aRnd.z, 2.6) * 1.15);',
-				'  vec2 orb = A.xy + vec2(cos(ang), sin(ang) * (.62 + .38 * sin(aRnd.x * 40.))) * r / uPx;',
-				'  float along = fract(aRnd.z + uTime * .012); vec2 thread = mix(A.xy, B.xy, along) + vec2(0., .05 * sin(along * 3.1416) ) + (vec2(aRnd.y, aRnd.x) - .5) * 5. / uPx;',
-				'  vec2 b = mix(orb, thread, aTo.z);',
+				/* The dust falls into the cube, where most of it gives way to the cube's own light. */
+				'  float ang = aRnd.y * 6.2832 + uTime * (.12 + .3 * aRnd.z); vec2 orb = uHub.xy + vec2(cos(ang), sin(ang)) * pow(aRnd.z, 1.3) * uHub.z / uPx;',
 				'  vec2 bend = vec2(sin(aRnd.y * 6.28), cos(aRnd.x * 6.28)) * .22 * sin(m * 3.1416);',
-				'  vec2 pos = mix(a, b, m) + bend;',
-				'  float glow = smoothstep(.09, .0, abs(fract(along * 1. - uTime * .16 + aTo.x * .37) - .5));',
-				'  vec3 lit = mix(mix(GOLD, HOT, pow(1. - aRnd.z, 2.)) * (.16 + .5 * step(20., A.z)*.35 + .22 * pow(1. - aRnd.z, 3.)), GOLD * .20 + HOT * glow * .7, aTo.z);',
-				'  col = mix(col, lit, m) * mix(1., .28, stay * uMorph); size = mix(size, mix(1.9, 1.25, aTo.z) + glow * aTo.z, m);',
+				'  vec2 pos = mix(a, orb, m) + bend; float kept = step(aRnd.w, .025);',
+				'  vec3 lit = mix(GOLD, HOT, aRnd.x) * mix(.16 * (1. - smoothstep(.55, .95, m)), .5 * twinkle, kept);',
+				'  col = mix(col, lit, m) * mix(1., .28, stay * uMorph); size = mix(size, 1.7, m);',
 				/* Opening: stars at different depths, and long arcs with light running along them. */
 				'  float f = smoothstep(aRnd.y * .4, aRnd.y * .4 + .6, uField);',
-				'  float near = pow(aRnd.w, 5.); float star = step(.935, fract(aRnd.x * 7.31 + aRnd.z * 3.77));',
+				'  float near = pow(aRnd.w, 5.); float star = step(.945, fract(aRnd.x * 7.31 + aRnd.z * 3.77));',
 				'  vec2 F = vec2(aUv.x * 2.3 - 1.15 - uLook.x * (.01 + .05 * near), mod(aUv.y * 2.4 + uScroll * (.16 + .9 * near) + uTime * .006, 2.4) - 1.2 - uLook.y * (.01 + .05 * near));',
-				'  vec3 fc = mix(GOLD, HOT, .25 + aRnd.x * .6) * star * (.42 + .55 * near) * twinkle; float fs = star * mix(1.6, 9., near * near);',
+				'  vec3 fc = mix(GOLD, HOT, .25 + aRnd.x * .6) * star * (.42 + .55 * near) * twinkle; float fs = star * mix(1.36, 7.65, near * near);',
 				'  float t = fract(aRnd.z + aRnd.y * .37); float ax = t * 2.6 - 1.3; float id = aTo.x;',
 				'  float ay = mod(id * .67 + uScroll * (.28 + .05 * mod(id, 3.)), 3.4) - 1.7 + (mod(id, 2.) < .5 ? 1. : -1.) * (.22 - .2 * ax * ax) + ax * .12 * sin(id * 2.);',
-				'  float spark = smoothstep(.07, .0, abs(fract(t - uTime * (.03 + .012 * mod(id, 3.)) + id * .31) - .5));',
-				'  F = mix(F, vec2(ax, ay) + (aRnd.xy - .5) * 3. / uPx, aTo.z); fc = mix(fc, GOLD * .22 + HOT * spark * .8, aTo.z); fs = mix(fs, 1.15 + spark, aTo.z);',
+				'  float thin = step(.15, fract(aRnd.w * 9.7)); float spark = smoothstep(.06, .0, abs(fract(t - uTime * (.03 + .012 * mod(id, 3.)) + id * .31) - .5));',
+				'  F = mix(F, vec2(ax, ay) + (aRnd.xy - .5) * 3. / uPx, aTo.z); fc = mix(fc, (GOLD * .22 + HOT * spark * .7) * thin, aTo.z); fs = mix(fs, (1.15 + spark) * .85, aTo.z);',
 				'  pos = mix(pos, F, f) + vec2(sin(aRnd.z * 6.28), cos(aRnd.y * 6.28)) * .18 * sin(f * 3.1416); col = mix(col, fc, f); size = mix(size, fs, f);',
 				/* Returning: the horizon, with the logo turning gently above it. */
 				'  float e = smoothstep(aRnd.z * .4, aRnd.z * .4 + .6, uEnd); float mark = step(.5, aRnd.w) * step(.001, uMarkSize);',
@@ -256,42 +253,43 @@
 	gl.bufferData( gl.ARRAY_BUFFER, new Float32Array( [ 0, 0, 1, 0, 0, 1, 1, 1 ] ), gl.STATIC_DRAW );
 
 	/* ---------- Layout ---------- */
-	var W, H, dpr, scale = 1, target = new Float32Array( 48 );
+	var W, H, dpr, scale = 1, hub = { x: 0, y: 0, size: 1 };
 	function layout() {
 		W = canvas.clientWidth;
 		H = canvas.clientHeight;
 		dpr = Math.min( devicePixelRatio || 1, 1.75 ) * scale;
 		canvas.width = Math.round( W * dpr );
 		canvas.height = Math.round( H * dpr );
-		var live = pubs.filter( function ( p ) { return p.live; } ), soon = pubs.filter( function ( p ) { return ! p.live; } );
-		var narrow = W <= 720;
-		function put( p, x, y, w, above ) {
-			p.li.classList.toggle( 'is-above', !! above );
-			p.li.style.cssText = '--x:' + x * 100 + '%;--y:' + y * 100 + '%;--w:' + w + 'px';
-			var n = pubs.indexOf( p );
-			target.set( [ x * 2 - 1, 1 - y * 2, ( p.live ? 30 : 17 ) * ( narrow ? .62 : 1 ) ], n * 3 );
-		}
-		live.forEach( function ( p, n ) {
-			var x = ( n + 1 ) / ( live.length + 1 );
-			put( p, narrow ? ( n + .5 ) / live.length : .5 + ( x - .5 ) * .95, narrow ? .27 : .34, narrow ? W / live.length - 24 : 300 );
-		} );
-		soon.forEach( function ( p, n ) {
+		/* The cube in the middle, magazines in two columns, and a right-angled line from one to the other. */
+		var narrow = W <= 720, SH = stage.clientHeight, rows = Math.ceil( pubs.length / 2 ), wires = [];
+		var wide = Math.min( W - ( narrow ? 32 : 64 ), 1320 ), left = ( W - wide ) / 2;
+		var top = narrow ? SH * .43 : ( SH < 640 ? 110 : Math.max( 170, SH * .25 ) ), step = ( SH * ( narrow ? .97 : .93 ) - top ) / rows, gap = narrow ? 8 : 16;
+		var tall = Math.min( step - gap, 116 ), plate = narrow ? wide / 2 - 17 : Math.min( 320, W * .27 );
+		hub = narrow ? { x: W / 2, y: SH * .27, size: Math.min( 58, SH * .075 ) } : { x: W / 2, y: top + step * rows / 2 - gap / 2, size: Math.min( W * .092, SH * .17 ) };
+		pubs.forEach( function ( p, n ) {
+			var side = n % 2 ? 1 : -1, row = Math.floor( n / 2 ), x = side < 0 ? left : left + wide - plate, y = top + row * step, mid = y + tall / 2, edge = side < 0 ? x + plate : x;
+			p.li.style.cssText = '--accent:' + p.accent + ';left:' + x + 'px;top:' + y + 'px;width:' + plate + 'px;height:' + tall + 'px';
 			if ( narrow ) {
-				put( p, n % 2 ? .75 : .25, .43 + Math.floor( n / 2 ) * ( .52 / Math.ceil( soon.length / 2 ) ), W / 2 - 24 );
+				if ( row === rows - 1 || n + 2 >= pubs.length ) { wires.push( [ [ W / 2 + side * 5, hub.y + hub.size ], [ W / 2 + side * 5, mid ], [ edge, mid ] ] ); } else { wires.push( [ [ W / 2 + side * 5, mid ], [ edge, mid ] ] ); }
 				return;
 			}
-			var x = soon.length > 1 ? n / ( soon.length - 1 ) : .5;
-			put( p, .09 + x * .82, .68 + ( n % 2 ? .1 : 0 ) + Math.pow( x * 2 - 1, 2 ) * .03, Math.min( 210, W * .82 / soon.length * 1.8 ), n % 2 === 0 );
+			var off = row - ( rows - 1 ) / 2, from = hub.y + off * hub.size * .34, reach = Math.abs( edge - hub.x ), start = hub.size * .95;
+			var lane = hub.x + side * ( start + ( reach - start ) * ( .78 - Math.abs( off ) / rows * 1.1 ) );
+			wires.push( [ [ hub.x + side * start, from ], [ lane, from ], [ lane, mid ], [ edge, mid ] ] );
 		} );
+		if ( cube ) { cube.wire( SH < 480 ? [] : wires ); }
 	}
 
 	/* ---------- The cube's path through the middle sections ---------- */
-	var stops = [ '.fsx-pubs', '.fsx-why', '.fsx-formats', '.fsx-steps', '.fsx-faq' ].map( function ( q ) {
+	var stops = [ '.fsx-hero', '.fsx-pubs', '.fsx-why', '.fsx-formats', '.fsx-steps', '.fsx-faq' ].map( function ( q ) {
 		var el = document.querySelector( q );
 		return el && { is: q, el: el.closest( '.wp-block-group.alignfull' ) || el, slot: el.querySelector( '.fsx-slot' ), list: el };
 	} ).filter( Boolean );
 	function stop( s, narrow ) {
 		var loose = Math.min( W * ( narrow ? .62 : .34 ), H * .5 ), box;
+		if ( s.is === '.fsx-hero' ) {
+			return { x: hub.x, y: hub.y + stage.getBoundingClientRect().top, size: hub.size, open: 0, alpha: 1 };
+		}
 		if ( s.is === '.fsx-why' && s.slot ) {
 			box = s.slot.getBoundingClientRect();
 			return { x: box.left + box.width / 2, y: box.top + box.height / 2, size: Math.min( box.width, box.height ) * ( narrow ? .28 : .335 ), open: 0, alpha: 1 };
@@ -306,14 +304,14 @@
 		}
 		return { x: W / 2, y: H * .5, size: loose, open: 1, alpha: s.is === '.fsx-formats' ? .95 : .55 };
 	}
-	function cubeNow( narrow, gone, bandTop ) {
-		var show = ease( .85, 1.2, gone ) * ( band ? ease( .72, 1.02, bandTop ) : 1 );
+	function cubeNow( narrow, p, bandTop ) {
+		var show = ease( .42, .7, p ) * ( band ? ease( .72, 1.02, bandTop ) : 1 );
 		if ( ! cube || ! stops.length || show < .01 ) { return null; }
-		var at = stops.map( function ( s ) { var b = s.el.getBoundingClientRect(); return b.top + b.height / 2 - H / 2; } ), n = 0, t, a, b, out = {};
+		var at = stops.map( function ( s ) { var b = s.el.getBoundingClientRect(); return s.is === '.fsx-hero' ? b.bottom - H : b.top + b.height / 2 - H / 2; } ), n = 0, t, a, b, out = {};
 		while ( n < stops.length - 1 && at[ n + 1 ] <= 0 ) { n++; }
 		a = stop( stops[ n ], narrow );
 		b = stop( stops[ Math.min( n + 1, stops.length - 1 ) ], narrow );
-		t = n < stops.length - 1 ? ease( .15, .85, -at[ n ] / Math.max( 1, at[ n + 1 ] - at[ n ] ) ) : 0;
+		t = n < stops.length - 1 ? ease( n ? .15 : .05, n ? .85 : .6, -at[ n ] / Math.max( 1, at[ n + 1 ] - at[ n ] ) ) : 0;
 		Object.keys( a ).forEach( function ( k ) { out[ k ] = a[ k ] + ( b[ k ] - a[ k ] ) * t; } );
 		out.alpha *= show;
 		return out;
@@ -385,18 +383,19 @@
 		gl.enable( gl.BLEND );
 		gl.blendFunc( gl.ONE, gl.ONE );
 		use( dust, dustBuf, 52, [ [ 'aUv', 2, 0 ], [ 'aRnd', 4, 8 ], [ 'aTo', 3, 24 ], [ 'aMark', 4, 36 ] ] );
-		gl.uniform3fv( dust.u.uPoint, target );
+		var stageTop = stage.getBoundingClientRect().top;
+		gl.uniform3f( dust.u.uHub, hub.x / W * 2 - 1, 1 - ( hub.y + stageTop ) / H * 2, hub.size * 1.15 );
 		gl.uniform2f( dust.u.uPx, W / 2, H / 2 );
 		gl.uniform1f( dust.u.uField, field );
 		gl.uniform1f( dust.u.uEnd, end );
 		gl.uniform1f( dust.u.uScroll, scrollY / H );
-		gl.uniform1f( dust.u.uShift, gone * 2 );
 		gl.uniform2f( dust.u.uMark, 0, narrow ? .5 : .56 );
 		gl.uniform1f( dust.u.uMarkSize, traced ? ( narrow ? .86 : Math.min( .72, 640 / W * 2 ) ) : 0 );
 		gl.uniform1f( dust.u.uDpr, dpr );
 		gl.drawArrays( gl.POINTS, 0, count );
-		var now3d = cubeNow( narrow, 1 - box.bottom / H, band ? band.getBoundingClientRect().top / H : 2 );
+		var now3d = cubeNow( narrow, p, band ? band.getBoundingClientRect().top / H : 2 );
 		if ( now3d ) { cube.draw( now3d, W, H, clock, look ); }
+		if ( cube && names > .01 && box.bottom > 0 ) { cube.drawWire( names, W, H, stageTop, clock ); }
 		gl.depthMask( true );
 		go();
 	}

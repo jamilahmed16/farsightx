@@ -58,7 +58,7 @@ window.fsxLattice = function ( gl, program, small ) {
 	);
 
 	/* ---------- Geometry: one flat strip per line, dot or glow ---------- */
-	var verts = [];
+	var verts = [], wireBuffer = gl.createBuffer(), wireCount = 0;
 	function strip( a, b, move, wide, kind, path ) {
 		[ [ -1, 0 ], [ 1, 0 ], [ -1, 1 ], [ -1, 1 ], [ 1, 0 ], [ 1, 1 ] ].forEach( function ( c ) {
 			verts.push.apply( verts, a.concat( b, move, [ c[ 0 ], c[ 1 ], wide, kind ], path ) );
@@ -97,14 +97,14 @@ window.fsxLattice = function ( gl, program, small ) {
 				}
 				if ( i < 2 ) {
 					var tip = point( axis, depth, all[ all.length - 1 ][ 0 ], all[ all.length - 1 ][ 1 ] );
-					strip( tip, tip, move, 9, 2, [ .9, .5, rnd(), 0 ] );
+					strip( tip, tip, move, 7.65, 2, [ .9, .5, rnd(), 0 ] );
 				}
 			}
 		} );
 	}
-	for ( i = 0; i < ( small ? 110 : 320 ); i++ ) {
+	for ( i = 0; i < ( small ? 94 : 272 ); i++ ) {
 		var p = [ rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1 ];
-		strip( p, p, p.map( function ( n ) { return n * ( .4 + rnd() * 1.3 ); } ), 2.5 + Math.pow( rnd(), 5 ) * 9, 2, [ .75, rnd(), rnd(), 0 ] );
+		strip( p, p, p.map( function ( n ) { return n * ( .4 + rnd() * 1.3 ); } ), 2.1 + Math.pow( rnd(), 5 ) * 7.65, 2, [ .75, rnd(), rnd(), 0 ] );
 	}
 	var count = verts.length / 17, buffer = gl.createBuffer(), sides = [], sideBuffer = gl.createBuffer();
 	gl.bindBuffer( gl.ARRAY_BUFFER, buffer );
@@ -147,6 +147,39 @@ window.fsxLattice = function ( gl, program, small ) {
 			gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE );
 			gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE );
 			gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR );
+		},
+		/* Lines in CSS pixels from the cube to the magazines: each is a list of [ x, y ] corners. */
+		wire: function ( paths ) {
+			verts = [];
+			paths.forEach( function ( path, n ) {
+				var total = 0, when = ( n * .381966 ) % 1, sizes = path.slice( 1 ).map( function ( p, k ) { return ( Math.abs( p[ 0 ] - path[ k ][ 0 ] ) + Math.abs( p[ 1 ] - path[ k ][ 1 ] ) ) / 170; } );
+				var length = sizes.reduce( function ( a, b ) { return a + b; }, 0 ), end = path[ path.length - 1 ];
+				sizes.forEach( function ( size, k ) {
+					strip( [ path[ k ][ 0 ], -path[ k ][ 1 ], 0 ], [ path[ k + 1 ][ 0 ], -path[ k + 1 ][ 1 ], 0 ], [ 0, 0, 0 ], 13, 1, [ total, total + size, when, length ] );
+					total += size;
+				} );
+				strip( [ end[ 0 ], -end[ 1 ], 0 ], [ end[ 0 ], -end[ 1 ], 0 ], [ 0, 0, 0 ], 11, 2, [ 1, .7, when, 0 ] );
+			} );
+			wireCount = verts.length / 17;
+			gl.bindBuffer( gl.ARRAY_BUFFER, wireBuffer );
+			gl.bufferData( gl.ARRAY_BUFFER, new Float32Array( verts ), gl.STATIC_DRAW );
+		},
+		drawWire: function ( alpha, W, H, top, time ) {
+			gl.disable( gl.DEPTH_TEST );
+			gl.useProgram( lines.p );
+			gl.uniform3f( lines.u.uRow0, 1, 0, 0 );
+			gl.uniform3f( lines.u.uRow1, 0, 1, 0 );
+			gl.uniform3f( lines.u.uRow2, 0, 0, 1 );
+			gl.uniform2f( lines.u.uCenter, -1, 1 - top / H * 2 );
+			gl.uniform2f( lines.u.uPx, W / 2, H / 2 );
+			gl.uniform1f( lines.u.uSize, 1 );
+			gl.uniform1f( lines.u.uOpen, 0 );
+			gl.uniform1f( lines.u.uAlpha, alpha * 2 );
+			gl.uniform1f( lines.u.uTime, time );
+			var on = bind( lines, wireBuffer, 17, [ [ 'aA', 3, 0 ], [ 'aB', 3, 3 ], [ 'aMove', 3, 6 ], [ 'aShape', 4, 9 ], [ 'aPath', 4, 13 ] ] );
+			gl.drawArrays( gl.TRIANGLES, 0, wireCount );
+			free( on );
+			gl.enable( gl.DEPTH_TEST );
 		},
 		/* s: x, y and size in CSS pixels, open 0 to 1, alpha 0 to 1. Expects additive blending. */
 		draw: function ( s, W, H, time, look ) {
