@@ -2,7 +2,7 @@
 /**
  * Plugin Name: FarSightX Core
  * Description: Publications, their advertising details, and the advertising enquiry form for the FarSightX website.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FSX_VERSION', '1.0.0' );
+define( 'FSX_VERSION', '1.1.0' );
 define( 'FSX_GOLD', '#b98f2a' ); // Accent for publications that have none of their own.
 
 require __DIR__ . '/includes/publications.php';

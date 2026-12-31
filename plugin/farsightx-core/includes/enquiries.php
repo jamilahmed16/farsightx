@@ -218,10 +218,10 @@ function fsx_render_enquiry_form() {
 	$checks = '';
 	foreach ( fsx_get_publications() as $item ) {
 		$checks .= sprintf(
-			'<label class="fsx-check"><input type="checkbox" name="fsx_pubs[]" value="%d"%s> %s</label>',
+			'<label class="fsx-check"><input type="checkbox" name="fsx_pubs[]" value="%d"%s> <span>%s</span></label>',
 			$item->ID,
 			checked( in_array( $item->ID, $values['publications'], true ), true, false ),
-			esc_html( get_the_title( $item ) )
+			esc_html( get_the_title( $item ) ) . ( fsx_is_soon( $item->ID ) ? ' <span class="fsx-note">' . esc_html__( '(launching soon)', 'farsightx-core' ) . '</span>' : '' )
 		);
 	}
 
@@ -233,7 +233,7 @@ function fsx_render_enquiry_form() {
 		. $field( 'name', __( 'Name', 'farsightx-core' ), 'text', 'name', 'fsx-half' )
 		. $field( 'email', __( 'Work email', 'farsightx-core' ), 'email', 'email', 'fsx-half' )
 		. $field( 'company', __( 'Company (optional)', 'farsightx-core' ), 'text', 'organization' )
-		. ( $checks ? '<fieldset><legend>' . esc_html__( 'Publications you are interested in', 'farsightx-core' ) . '</legend>' . $checks . '</fieldset>' : '' )
+		. ( $checks ? '<fieldset><legend>' . esc_html__( 'Publications you are interested in', 'farsightx-core' ) . '</legend><div class="fsx-checks">' . $checks . '</div></fieldset>' : '' )
 		. $field( 'message', __( 'What do you want to advertise, and to whom?', 'farsightx-core' ), 'textarea', 'off' )
 		. '<div class="fsx-hp" aria-hidden="true"><label>Website <input type="text" name="fsx_website" tabindex="-1" autocomplete="off"></label></div>'
 		. '<p class="fsx-note">' . esc_html__( 'We use these details only to answer your enquiry.', 'farsightx-core' ) . ( $privacy ? ' <a href="' . esc_url( $privacy ) . '">' . esc_html__( 'Privacy policy', 'farsightx-core' ) . '</a>' : '' ) . '</p>'

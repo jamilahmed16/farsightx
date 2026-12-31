@@ -67,6 +67,12 @@ function fsx_details_box( $post ) {
 		esc_html__( 'Accent color', 'farsightx-core' ),
 		esc_attr( fsx_accent( $post->ID ) )
 	);
+	printf(
+		'<p><label><input type="checkbox" name="fsx_soon" value="1" %s> <strong>%s</strong></label><br><span class="description">%s</span></p>',
+		checked( fsx_is_soon( $post->ID ), true, false ),
+		esc_html__( 'Launching soon', 'farsightx-core' ),
+		esc_html__( 'Lists it apart from live publications, marked as launching soon. Untick on launch day.', 'farsightx-core' )
+	);
 	foreach ( fsx_fields() as $key => $field ) {
 		printf(
 			'<p><label for="%1$s"><strong>%2$s</strong></label><br><input class="widefat" type="%5$s" id="%1$s" name="%1$s" value="%3$s"><span class="description">%4$s</span></p>',
@@ -93,6 +99,7 @@ add_action(
 			$value = 'fsx_url' === $key ? esc_url_raw( $raw, array( 'http', 'https' ) ) : sanitize_text_field( $raw );
 			update_post_meta( $post_id, $key, $value );
 		}
+		update_post_meta( $post_id, 'fsx_soon', empty( $_POST['fsx_soon'] ) ? '' : '1' );
 		$accent = isset( $_POST['fsx_accent'] ) ? sanitize_hex_color( wp_unslash( $_POST['fsx_accent'] ) ) : '';
 		update_post_meta( $post_id, 'fsx_accent', $accent ? $accent : FSX_GOLD );
 	}
@@ -114,6 +121,16 @@ function fsx_get_publications() {
 			),
 		)
 	);
+}
+
+/**
+ * Whether a publication is announced but not live yet.
+ *
+ * @param int $post_id Publication.
+ * @return bool
+ */
+function fsx_is_soon( $post_id ) {
+	return (bool) get_post_meta( $post_id, 'fsx_soon', true );
 }
 
 /**
@@ -182,28 +199,47 @@ function fsx_block_publication( $block ) {
 	return 'publication' === get_post_type( $id ) ? $id : 0;
 }
 
-/** Block: all publications. */
+/**
+ * One publication in a list.
+ *
+ * @param WP_Post $item Publication.
+ * @param string  $tag  Heading tag.
+ * @return string
+ */
+function fsx_card( $item, $tag ) {
+	$niche = get_post_meta( $item->ID, 'fsx_niche', true );
+	return sprintf(
+		'<li class="fsx-pub" style="--accent:%1$s">%2$s<%3$s class="fsx-pub__title"><a href="%4$s">%5$s</a></%3$s>%6$s%7$s</li>',
+		esc_attr( fsx_accent( $item->ID ) ),
+		fsx_byline(),
+		$tag,
+		esc_url( get_permalink( $item ) ),
+		esc_html( get_the_title( $item ) ),
+		$niche ? '<p class="fsx-pub__niche">' . esc_html( $niche ) . '</p>' : '',
+		$item->post_excerpt ? '<p class="fsx-pub__text">' . esc_html( $item->post_excerpt ) . '</p>' : ''
+	);
+}
+
+/** Block: all publications, live ones first, then those launching soon. */
 function fsx_render_publications() {
 	$items = fsx_get_publications();
 	if ( ! $items ) {
 		return fsx_editor_hint( __( 'Your publications will appear here once you publish them under Publications in wp-admin. Visitors do not see this message.', 'farsightx-core' ) );
 	}
-	$html = '';
-	$tag  = is_front_page() ? 'h3' : 'h2'; // Under a section heading on the front page, directly under the title elsewhere.
+	$level = is_front_page() ? 3 : 2; // Under a section heading on the front page, directly under the title elsewhere.
+	$live  = '';
+	$soon  = '';
 	foreach ( $items as $item ) {
-		$niche = get_post_meta( $item->ID, 'fsx_niche', true );
-		$html .= sprintf(
-			'<li class="fsx-pub" style="--accent:%1$s">%2$s<%3$s class="fsx-pub__title"><a href="%4$s">%5$s</a></%3$s>%6$s%7$s</li>',
-			esc_attr( fsx_accent( $item->ID ) ),
-			fsx_byline(),
-			$tag,
-			esc_url( get_permalink( $item ) ),
-			esc_html( get_the_title( $item ) ),
-			$niche ? '<p class="fsx-pub__niche">' . esc_html( $niche ) . '</p>' : '',
-			$item->post_excerpt ? '<p class="fsx-pub__text">' . esc_html( $item->post_excerpt ) . '</p>' : ''
-		);
+		if ( fsx_is_soon( $item->ID ) ) {
+			$soon .= fsx_card( $item, 'h' . ( $level + 1 ) );
+		} else {
+			$live .= fsx_card( $item, 'h' . $level );
+		}
 	}
-	return '<div ' . fsx_wrap() . '><ul class="fsx-pubs" role="list">' . $html . '</ul></div>';
+	return '<div ' . fsx_wrap() . '>'
+		. ( $live ? '<ul class="fsx-pubs" role="list">' . $live . '</ul>' : '' )
+		. ( $soon ? sprintf( '<h%1$d class="fsx-soon-title">%2$s</h%1$d><ul class="fsx-pubs fsx-pubs--soon" role="list">%3$s</ul>', $level, esc_html__( 'Launching soon', 'farsightx-core' ), $soon ) : '' )
+		. '</div>';
 }
 
 /**
@@ -246,7 +282,8 @@ function fsx_render_facts( $attributes, $content, $block ) {
 		return fsx_editor_hint( __( 'Publication advertising details', 'farsightx-core' ) );
 	}
 	$accent = fsx_accent( $id );
-	$rows   = '';
+	$soon   = fsx_is_soon( $id );
+	$rows   = $soon ? '<div><dt>' . esc_html__( 'Status', 'farsightx-core' ) . '</dt><dd>' . esc_html__( 'Launching soon', 'farsightx-core' ) . '</dd></div>' : '';
 	foreach ( fsx_fields() as $key => $field ) {
 		$value = get_post_meta( $id, $key, true );
 		if ( ! $value || 'fsx_niche' === $key ) {
@@ -265,7 +302,7 @@ function fsx_render_facts( $attributes, $content, $block ) {
 		esc_attr( fsx_text_on( $accent ) ),
 		esc_url( add_query_arg( 'interested_in', $id, home_url( '/advertise/' ) ) . '#enquiry' ),
 		/* translators: %s: publication name. */
-		esc_html( sprintf( __( 'Advertise in %s', 'farsightx-core' ), get_the_title( $id ) ) )
+		esc_html( sprintf( $soon ? __( 'Ask about %s', 'farsightx-core' ) : __( 'Advertise in %s', 'farsightx-core' ), get_the_title( $id ) ) )
 	);
 }
 

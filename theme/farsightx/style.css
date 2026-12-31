@@ -1,7 +1,7 @@
 /*
 Theme Name: FarSightX
 Description: Dark, cinematic block theme for FarSightX Media Group. Presents the group's publications and sells advertising in them. Use with the FarSightX Core plugin.
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.5
 Tested up to: 6.5
 Requires PHP: 7.4
@@ -85,6 +85,13 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .fsx-pub__niche { margin: 0; color: var(--wp--preset--color--text); }
 .fsx-pub__text { margin: .6rem 0 0; font-size: var(--wp--preset--font-size--small); line-height: 1.6; color: #a5a19a; }
 
+.fsx-soon-title { margin: 3.5rem 0 1.5rem; font-size: var(--wp--preset--font-size--large); }
+.fsx-pubs--soon { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.fsx-pubs--soon .fsx-pub { min-height: 13rem; padding: 1.1rem 1.25rem 1.3rem; border-top-width: 2px; background: color-mix(in srgb, var(--accent) 5%, #070707); }
+.fsx-pubs--soon .fsx-pub:hover { background: color-mix(in srgb, var(--accent) 14%, #070707); }
+.fsx-pubs--soon .fsx-pub__title { padding-top: 2rem; font-size: 1.3125rem; line-height: 1.1; }
+.fsx-pubs--soon .fsx-pub__niche { font-size: var(--wp--preset--font-size--small); line-height: 1.5; }
+
 .fsx-masthead { padding-block: 1.4rem clamp(2rem, 5vw, 4rem); }
 .fsx-masthead h1 { margin: clamp(5rem, 15vw, 13rem) 0 .75rem; text-transform: uppercase; overflow-wrap: break-word; }
 .fsx-masthead .fsx-pub__niche { font-size: var(--wp--preset--font-size--lead); }
@@ -101,6 +108,25 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .fsx-formats { border-top: 2px solid var(--wp--preset--color--gold); }
 .fsx-formats > .wp-block-group { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .5rem 2rem; padding: 1.6rem 0; margin: 0; border-bottom: 1px solid #2e2b25; }
 .fsx-formats > .wp-block-group > * { margin: 0; }
+
+/* ---------- Secondary button ---------- */
+.wp-block-button.is-style-outline > .wp-block-button__link { background: transparent; color: var(--wp--preset--color--white); border: 2px solid var(--wp--preset--color--gold); padding: calc(1rem - 2px) calc(1.6rem - 2px); }
+.wp-block-button.is-style-outline > .wp-block-button__link:hover { background: var(--wp--preset--color--gold); color: var(--wp--preset--color--night); }
+
+/* ---------- Home: why, booking steps, questions ---------- */
+.fsx-why { background: var(--wp--preset--color--surface); }
+.fsx-why h3 + p { margin-top: .5rem; }
+.fsx-why h3 { margin-top: 2.25rem; }
+.fsx-why .wp-block-column > h3:first-child { margin-top: 0; }
+.fsx-steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+.fsx-steps > .wp-block-group { counter-increment: step; margin: 0; padding-top: 1.25rem; border-top: 2px solid var(--wp--preset--color--gold); }
+.fsx-steps > .wp-block-group::before { content: counter(step); display: block; margin-bottom: 1.25rem; font-size: var(--wp--preset--font-size--x-large); font-weight: 700; line-height: 1; color: var(--wp--preset--color--gold); }
+.fsx-steps h3 + p { margin-top: .5rem; }
+.fsx-faq .wp-block-details { margin: 0; padding: 0; border-bottom: 1px solid #2e2b25; }
+.fsx-faq .wp-block-details:first-child { border-top: 1px solid #2e2b25; }
+.fsx-faq summary { padding: 1.15rem 0; font-weight: 700; color: var(--wp--preset--color--white); cursor: pointer; }
+.fsx-faq summary::marker { color: var(--wp--preset--color--gold); }
+.fsx-faq .wp-block-details > p { margin: 0 0 1.4rem; }
 
 /* ---------- Closing band ---------- */
 .fsx-band { position: relative; isolation: isolate; background: var(--wp--preset--color--night) url(assets/images/band.webp) center 40% / cover; padding-block: clamp(7rem, 19vw, 17rem) clamp(3rem, 6vw, 5rem); }
@@ -120,12 +146,14 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .fsx-form .fsx-error { display: block; margin-top: .4rem; font-weight: 400; color: #f08a7d; }
 .fsx-form .fsx-note { color: var(--wp--preset--color--muted); font-size: var(--wp--preset--font-size--small); }
 .fsx-form button { justify-self: start; border: 0; cursor: pointer; }
+.fsx-form fieldset > .fsx-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); column-gap: 1.5rem; }
 .fsx-hp { position: absolute !important; left: -9999px; }
 .fsx-status { padding: 1.25rem; background: var(--wp--preset--color--surface); border: 1px solid var(--wp--preset--color--line); }
 
 @media (max-width: 720px) {
 	.fsx-pub { min-height: 12rem; }
-	.fsx-form, .fsx-formats > .wp-block-group { grid-template-columns: minmax(0, 1fr); }
+	.fsx-pubs--soon .fsx-pub { min-height: 0; }
+	.fsx-steps, .fsx-form, .fsx-formats > .wp-block-group { grid-template-columns: minmax(0, 1fr); }
 	.fsx-form > .fsx-half { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
