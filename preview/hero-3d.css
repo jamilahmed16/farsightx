@@ -1,0 +1,31 @@
+/* 3D hero. Applied only when hero-3d.js can run; otherwise the image hero shows. */
+.fsx-hero.is-3d { display: block; overflow: clip; min-height: 0; padding: 0 !important; height: 320vh; height: 320svh; }
+.fsx-hero.is-3d::after { display: none; }
+.fsx-hero.is-3d .fsx-stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: none !important; margin: 0 !important; padding: 0 var(--wp--style--root--padding-right, 1.5rem) 0 var(--wp--style--root--padding-left, 1.5rem); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.fsx-hero.is-3d > .fsx-horizon { display: none; }
+.fsx-stage canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.fsx-stage::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(78deg, rgb(10 10 10 / .82) 8%, rgb(10 10 10 / .45) 38%, transparent 62%); opacity: var(--copy, 1); }
+.fsx-stage > .fsx-hero__copy { max-width: var(--wp--style--global--wide-size, 1320px); margin-inline: auto; opacity: var(--copy, 1); transform: translateY(calc((1 - var(--copy, 1)) * -3rem)); }
+.fsx-stage.is-open > .fsx-hero__copy { visibility: hidden; }
+.fsx-points { position: absolute; inset: 0; visibility: hidden; opacity: var(--names, 0); }
+.fsx-stage.is-named .fsx-points { visibility: visible; }
+.fsx-points__title { position: absolute; top: clamp(6rem, 14vh, 9rem); left: 0; right: 0; margin: 0; text-align: center; color: var(--wp--preset--color--white); font-weight: 700; font-size: var(--wp--preset--font-size--x-large); line-height: 1.1; }
+.fsx-points ul { list-style: none; margin: 0; padding: 0; }
+.fsx-points li { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: translate(-50%, 0); text-align: center; }
+.fsx-points a { display: block; margin-top: -2rem; padding: 4.1rem .25rem .5rem; color: var(--wp--preset--color--white); text-decoration: none; text-transform: uppercase; font-weight: 700; font-size: 1rem; line-height: 1.2; text-shadow: 0 0 14px #0a0a0a, 0 0 4px #0a0a0a; }
+.fsx-points .is-live a { padding-top: 5rem; font-size: 1.375rem; }
+.fsx-points .is-above { transform: translate(-50%, -100%); }
+.fsx-points .is-above a { margin: 0 0 -2rem; padding: .5rem .25rem 4.1rem; }
+.fsx-points a:hover { color: var(--wp--preset--color--gold-light); }
+.fsx-points a:focus-visible { outline: 2px solid var(--wp--preset--color--gold-light); }
+.fsx-points small { display: block; margin-top: .3rem; font-size: .8125rem; font-weight: 400; text-transform: none; color: #b5b0a6; }
+.fsx-points .is-live small { color: var(--wp--preset--color--gold-light); }
+@media (max-width: 720px) {
+	.fsx-points__title { top: 5.5rem; font-size: 1.75rem; }
+	.fsx-points a { margin-top: -1.2rem; padding-top: 2.5rem; font-size: .8125rem; }
+	.fsx-points .is-live a { padding-top: 3rem; font-size: 1rem; }
+	.fsx-points small { margin-top: .1rem; font-size: .75rem; }
+	.fsx-stage::before { background: linear-gradient(transparent 35%, rgb(10 10 10 / .8) 75%); }
+}
+/* A phone turned sideways after the page loaded. */
+@media (max-height: 479px) { .fsx-points ul { display: none; } }
