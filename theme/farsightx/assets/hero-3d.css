@@ -1,9 +1,27 @@
-/* 3D hero. Applied only when hero-3d.js can run; otherwise the image hero shows. */
+/* 3D scene. Applied only when hero-3d.js can run; otherwise the image hero and plain sections show. */
 .fsx-hero.is-3d { display: block; overflow: clip; min-height: 0; padding: 0 !important; height: 320vh; height: 320svh; }
 .fsx-hero.is-3d::after { display: none; }
 .fsx-hero.is-3d .fsx-stage { position: sticky; top: 0; height: 100vh; height: 100svh; max-width: none !important; margin: 0 !important; padding: 0 var(--wp--style--root--padding-right, 1.5rem) 0 var(--wp--style--root--padding-left, 1.5rem); box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
 .fsx-hero.is-3d > .fsx-horizon { display: none; }
-.fsx-stage canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.fsx-canvas { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+.has-fsx-3d .fsx-hero.is-3d, .has-fsx-3d .fsx-why, .has-fsx-3d .fsx-band { background: none !important; }
+
+/* Sections float over the scene as dark glass. */
+.has-fsx-3d { --glass: rgb(14 13 11 / .72); --glass-line: rgb(212 168 64 / .22); }
+.has-fsx-3d .fsx-pub { background: color-mix(in srgb, color-mix(in srgb, var(--accent) 12%, #0a0a0a) 74%, transparent); }
+.has-fsx-3d .fsx-pub:hover { background: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, #0a0a0a) 86%, transparent); }
+.has-fsx-3d .fsx-formats, .has-fsx-3d .fsx-steps > .wp-block-group, .has-fsx-3d .fsx-faq, .has-fsx-3d .fsx-why .wp-block-column + .wp-block-column { background: var(--glass); border: 1px solid var(--glass-line); padding: clamp(1.25rem, 2.5vw, 2rem); box-sizing: border-box; }
+.has-fsx-3d .fsx-formats { padding-block: 0; border-top: 2px solid var(--wp--preset--color--gold); }
+.has-fsx-3d .fsx-formats > .wp-block-group:last-child, .has-fsx-3d .fsx-faq .wp-block-details:last-child { border-bottom: 0; }
+.has-fsx-3d .fsx-faq .wp-block-details:first-child { border-top: 0; }
+.has-fsx-3d .fsx-faq { padding-block: .5rem; }
+.has-fsx-3d .fsx-steps { gap: 1.5rem; }
+.has-fsx-3d .fsx-steps > .wp-block-group { border-top: 2px solid var(--wp--preset--color--gold); }
+@media (min-width: 721px) { .has-fsx-3d :is(.fsx-pub, .fsx-formats, .fsx-steps > .wp-block-group, .fsx-faq, .fsx-why .wp-block-column + .wp-block-column) { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); } }
+.has-fsx-3d .fsx-band { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
+.has-fsx-3d .fsx-band > * { width: 100%; }
+.has-fsx-3d .fsx-footer { background: rgb(10 10 10 / .93); }
+.has-fsx-3d .fsx-band::before { inset: 45% 0 0; }
 .fsx-stage::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(78deg, rgb(10 10 10 / .82) 8%, rgb(10 10 10 / .45) 38%, transparent 62%); opacity: var(--copy, 1); }
 .fsx-stage > .fsx-hero__copy { max-width: var(--wp--style--global--wide-size, 1320px); margin-inline: auto; opacity: var(--copy, 1); transform: translateY(calc((1 - var(--copy, 1)) * -3rem)); }
 .fsx-stage.is-open > .fsx-hero__copy { visibility: hidden; }
@@ -25,7 +43,7 @@
 	.fsx-points a { margin-top: -1.2rem; padding-top: 2.5rem; font-size: .8125rem; }
 	.fsx-points .is-live a { padding-top: 3rem; font-size: 1rem; }
 	.fsx-points small { margin-top: .1rem; font-size: .75rem; }
-	.fsx-stage::before { background: linear-gradient(transparent 35%, rgb(10 10 10 / .8) 75%); }
+	.fsx-stage::before { background: linear-gradient(transparent 32%, rgb(10 10 10 / .72) 50%, rgb(10 10 10 / .82) 75%); }
 }
 /* A phone turned sideways after the page loaded. */
 @media (max-height: 479px) { .fsx-points ul { display: none; } }

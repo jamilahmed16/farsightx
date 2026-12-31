@@ -1,4 +1,8 @@
-/* FarSightX 3D hero: a horizon of gold particles that gathers into one light per publication on scroll. Plain WebGL, no library. */
+/*
+ * FarSightX 3D scene, behind the whole home page. Plain WebGL, no library.
+ * On scroll: a gold horizon gathers into one light per publication, opens into a field of
+ * dust behind the sections, then returns as the horizon with the X above it.
+ */
 ( function () {
 	var hero = document.querySelector( '.fsx-hero' );
 	var copy = hero && hero.querySelector( '.fsx-hero__copy' );
@@ -67,7 +71,7 @@
 			'precision highp float; varying vec2 v; uniform float uAspect, uMorph, uHorizon, uIntro, uSun;' + SUN +
 			'void main(){ vec2 d = (v - vec2(uSun, uHorizon + .06)) * vec2(uAspect, 1.);' +
 			'float g = exp(-length(d * vec2(.62, 1.9)) * 1.75) + .55 * exp(-length(d * vec2(.9, 2.6)) * 4.6); float band = exp(-d.y * d.y * 14.) * .16;' +
-			'vec3 c = NIGHT * .75 + mix(vec3(.74, .54, .15), vec3(1., .8, .4), clamp(g * .75, 0., 1.)) * (g * .56 + band) * mix(1., .1, uMorph) * uIntro;' +
+			'vec3 c = NIGHT * .75 + mix(vec3(.74, .54, .15), vec3(1., .8, .4), clamp(g * .75, 0., 1.)) * (g * .56 + band) * mix(1., .24, uMorph) * uIntro;' +
 			'c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 160.; gl_FragColor = vec4(c, 1.); }'
 		);
 		land = program(
@@ -78,10 +82,11 @@
 		dust = program(
 			TERRAIN + [
 				'attribute vec2 aUv; attribute vec4 aRnd; attribute vec3 aTo;',
-				'uniform vec3 uPoint[16]; uniform vec2 uPx; uniform float uDpr, uSun; varying vec3 vC;', SUN,
+				'uniform vec3 uPoint[16]; uniform vec2 uPx, uMark; uniform float uDpr, uSun, uField, uEnd, uScroll, uShift, uMarkSize; varying vec3 vC;', SUN,
 				'void main(){',
-				'  vec2 g = ground(aUv); float h = height(g), z = g.y;',
-				'  float back = height(g + vec2(0., .02 + z * .03));',
+				'  vec2 g = ground(aUv); float h = 0., z = g.y, back = 0.;',
+				/* The land is only worked out while it can be seen. */
+				'  if (uField < 1. || uEnd > 0.) { h = height(g); back = height(g + vec2(0., .02 + z * .03)); }',
 				'  float crest = smoothstep(-.02, .05, (h - back) / (.02 + z * .03) + .02);',
 				'  vec4 c = project(vec3(g.x, h + .004 * z, z)); vec2 a = c.xy / c.w;',
 				'  float sun = exp(-abs(a.x - uSun) * uAspect * .8); float far = smoothstep(2., 40., z);',
@@ -95,7 +100,8 @@
 				/* Gathering: each particle leaves at its own moment. */
 				'  float stay = step(.86, aRnd.w);',
 				'  float m = smoothstep(aRnd.x * .42, aRnd.x * .42 + .58, uMorph) * (1. - stay);',
-				'  vec3 A = uPoint[int(aTo.x)], B = uPoint[int(aTo.y)]; float ang = aRnd.y * 6.2832 + uTime * (.12 + .5 * aRnd.z); float r = A.z * (.12 + pow(aRnd.z, 2.6) * 1.15);',
+				'  vec3 landCol = col; float landSize = size;',
+				'  vec3 A = uPoint[int(aTo.x)], B = uPoint[int(aTo.y)]; A.y += uShift; B.y += uShift; float ang = aRnd.y * 6.2832 + uTime * (.12 + .5 * aRnd.z); float r = A.z * (.12 + pow(aRnd.z, 2.6) * 1.15);',
 				'  vec2 orb = A.xy + vec2(cos(ang), sin(ang) * (.62 + .38 * sin(aRnd.x * 40.))) * r / uPx;',
 				'  float along = fract(aRnd.z + uTime * .012); vec2 thread = mix(A.xy, B.xy, along) + vec2(0., .05 * sin(along * 3.1416) ) + (vec2(aRnd.y, aRnd.x) - .5) * 5. / uPx;',
 				'  vec2 b = mix(orb, thread, aTo.z);',
@@ -104,7 +110,29 @@
 				'  float glow = smoothstep(.09, .0, abs(fract(along * 1. - uTime * .16 + aTo.x * .37) - .5));',
 				'  vec3 lit = mix(mix(GOLD, HOT, pow(1. - aRnd.z, 2.)) * (.16 + .5 * step(20., A.z)*.35 + .22 * pow(1. - aRnd.z, 3.)), GOLD * .20 + HOT * glow * .7, aTo.z);',
 				'  col = mix(col, lit, m) * mix(1., .28, stay * uMorph); size = mix(size, mix(1.9, 1.25, aTo.z) + glow * aTo.z, m);',
-				'  gl_Position = vec4(pos, mix(clamp(c.z / c.w, -1., 1.), -.9, step(.02, m)), 1.); gl_PointSize = size * uDpr * 1.6; vC = col * uIntro;',
+				/* Opening: stars at different depths, and long arcs with light running along them. */
+				'  float f = smoothstep(aRnd.y * .4, aRnd.y * .4 + .6, uField);',
+				'  float near = pow(aRnd.w, 5.); float star = step(.935, fract(aRnd.x * 7.31 + aRnd.z * 3.77));',
+				'  vec2 F = vec2(aUv.x * 2.3 - 1.15 - uLook.x * (.01 + .05 * near), mod(aUv.y * 2.4 + uScroll * (.16 + .9 * near) + uTime * .006, 2.4) - 1.2 - uLook.y * (.01 + .05 * near));',
+				'  vec3 fc = mix(GOLD, HOT, .25 + aRnd.x * .6) * star * (.42 + .55 * near) * twinkle; float fs = star * mix(1.6, 9., near * near);',
+				'  float t = fract(aRnd.z + aRnd.y * .37); float ax = t * 2.6 - 1.3; float id = aTo.x;',
+				'  float ay = mod(id * .67 + uScroll * (.28 + .05 * mod(id, 3.)), 3.4) - 1.7 + (mod(id, 2.) < .5 ? 1. : -1.) * (.22 - .2 * ax * ax) + ax * .12 * sin(id * 2.);',
+				'  float spark = smoothstep(.07, .0, abs(fract(t - uTime * (.03 + .012 * mod(id, 3.)) + id * .31) - .5));',
+				'  F = mix(F, vec2(ax, ay) + (aRnd.xy - .5) * 3. / uPx, aTo.z); fc = mix(fc, GOLD * .22 + HOT * spark * .8, aTo.z); fs = mix(fs, 1.15 + spark, aTo.z);',
+				'  pos = mix(pos, F, f) + vec2(sin(aRnd.z * 6.28), cos(aRnd.y * 6.28)) * .18 * sin(f * 3.1416); col = mix(col, fc, f); size = mix(size, fs, f);',
+				/* Returning: the horizon, with the X from the logo turning above it. */
+				'  float e = smoothstep(aRnd.z * .4, aRnd.z * .4 + .6, uEnd); float mark = step(.5, aRnd.w);',
+				'  float side = aRnd.x < .5 ? -1. : 1.; float up = aRnd.y * 2. - 1.; float q = fract(aRnd.w * 13.7); vec2 cut = vec2(aRnd.z * 2. - 1., fract(aRnd.x * 37.1) * 2. - 1.);',
+				/* Two thirds of the dust draws the edges, the rest fills the faces. */
+				'  if (q < .4) { cut = sign(cut) + (vec2(fract(aRnd.y * 91.7), fract(aRnd.z * 53.3)) - .5) * .07; } else if (q < .72) { cut.y = sign(cut.y); } else { cut.x = sign(cut.x); }',
+				'  if (q > .34 && q < .4) { up = sign(up); cut = vec2(aRnd.z * 2. - 1., sign(aRnd.x * 4. - floor(aRnd.x * 4.) - .5)); }',
+				'  vec3 X = vec3(side * up * .6 + cut.x * .2, up, cut.y * .15); float turn = sin(uTime * .35) * .55 + uLook.x * .35; X.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * X.xz;',
+				'  float depth = 3.4 / (3.4 - X.z); vec2 M = uMark + vec2(X.x / uAspect, X.y) * uMarkSize * depth; float shine = smoothstep(.86, 1., sin(up * 2.2 + side + uTime * .9));',
+				'  vec3 mc = mix(GOLD, HOT, .25 + shine * .75) * (q < .4 ? .5 : .17) * (.55 + .45 * depth) * (1. + shine * 1.3);',
+				'  vec2 E = mix(a, M, mark); pos = mix(pos, E, e) + vec2(cos(aRnd.w * 90.), sin(aRnd.x * 90.)) * .16 * sin(e * 3.1416);',
+				'  col = mix(col, mix(landCol * 1.7, mc, mark), e); size = mix(size, mix(landSize, 1.5, mark), e);',
+				'  float solid = max((1. - step(.02, m)) * (1. - step(.02, f)), step(.98, e) * (1. - mark));',
+				'  gl_Position = vec4(pos, mix(-.9, clamp(c.z / c.w, -1., 1.), solid), 1.); gl_PointSize = size * uDpr * 1.6; vC = col * uIntro * step(.01, size);',
 				'}',
 			].join( '\n' ),
 			'precision mediump float; varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = exp(-d * d * 3.2) * step(d, 1.); gl_FragColor = vec4(vC * a, 1.); }'
@@ -119,7 +147,9 @@
 	stage.className = 'fsx-stage';
 	hero.classList.add( 'is-3d' );
 	hero.insertBefore( stage, copy );
-	stage.appendChild( canvas );
+	document.documentElement.classList.add( 'has-fsx-3d' );
+	canvas.className = 'fsx-canvas';
+	document.body.insertBefore( canvas, document.body.firstChild );
 	stage.appendChild( copy );
 	var points = document.createElement( 'div' );
 	points.className = 'fsx-points';
@@ -179,8 +209,8 @@
 	/* ---------- Layout ---------- */
 	var W, H, dpr, scale = 1, target = new Float32Array( 48 );
 	function layout() {
-		W = stage.clientWidth;
-		H = stage.clientHeight;
+		W = canvas.clientWidth;
+		H = canvas.clientHeight;
 		dpr = Math.min( devicePixelRatio || 1, 1.75 ) * scale;
 		canvas.width = Math.round( W * dpr );
 		canvas.height = Math.round( H * dpr );
@@ -207,7 +237,8 @@
 	}
 
 	/* ---------- Drawing ---------- */
-	var look = [ 0, 0 ], want = [ 0, 0 ], start = 0, last = 0, clock = 0, seen = true, raf = 0, slow = 0, count = COUNT;
+	var band = document.querySelector( '.fsx-band' );
+	var look = [ 0, 0 ], want = [ 0, 0 ], start = 0, last = 0, clock = 0, lost = false, raf = 0, slow = 0, count = COUNT;
 	function ease( a, b, x ) { x = Math.min( 1, Math.max( 0, ( x - a ) / ( b - a ) ) ); return x * x * ( 3 - 2 * x ); }
 	function use( prog, buf, stride, attrs ) {
 		gl.useProgram( prog.p );
@@ -221,7 +252,7 @@
 	}
 	function frame( now ) {
 		raf = 0;
-		if ( ! seen || document.hidden ) { last = 0; return; }
+		if ( lost || document.hidden ) { last = 0; return; }
 		start = start || now;
 		var dt = last ? now - last : 16;
 		last = now;
@@ -231,8 +262,12 @@
 		if ( slow > 45 && scale > .55 && ! /[?&]force3d/.test( location.search ) ) { scale *= .8; count = Math.round( count * .8 ); slow = 0; layout(); }
 
 		var box = hero.getBoundingClientRect();
-		var p = Math.min( 1, Math.max( 0, -box.top / Math.max( 1, box.height - H ) ) );
+		var p = Math.min( 1, Math.max( 0, -box.top / Math.max( 1, box.height - stage.clientHeight ) ) );
 		var morph = ease( .08, .74, p ), names = ease( .6, .76, p ), shown = 1 - ease( .04, .24, p );
+		/* How far the hero has scrolled away, in screens, and how close the closing band is. */
+		var gone = Math.max( 0, 1 - box.bottom / H );
+		var field = ease( .1, .95, gone );
+		var end = band ? ease( .05, .8, 1 - band.getBoundingClientRect().top / H ) : 0;
 		stage.style.setProperty( '--copy', shown );
 		stage.style.setProperty( '--names', names );
 		stage.classList.toggle( 'is-open', shown < .02 );
@@ -246,7 +281,7 @@
 			gl.uniform1f( s.u.uTime, clock );
 			gl.uniform1f( s.u.uAspect, W / H );
 			gl.uniform1f( s.u.uIntro, .25 + .75 * intro );
-			gl.uniform1f( s.u.uMorph, morph );
+			gl.uniform1f( s.u.uMorph, s === dust ? morph : morph * ( 1 - end ) );
 			gl.uniform1f( s.u.uHorizon, narrow ? .3 : .22 );
 			gl.uniform1f( s.u.uSun, narrow ? .25 : .42 );
 			gl.uniform2f( s.u.uLook, look[ 0 ], look[ 1 ] );
@@ -259,7 +294,7 @@
 		gl.drawArrays( gl.TRIANGLE_STRIP, 0, 4 );
 		gl.enable( gl.DEPTH_TEST );
 		gl.depthMask( true );
-		if ( morph < .99 ) {
+		if ( morph < .99 || end > .01 ) {
 			use( land, gridBuf, 0, [ [ 'aUv', 2, 0 ] ] );
 			gl.drawElements( gl.TRIANGLES, tris.length, gl.UNSIGNED_SHORT, 0 );
 		}
@@ -269,6 +304,12 @@
 		use( dust, dustBuf, 36, [ [ 'aUv', 2, 0 ], [ 'aRnd', 4, 8 ], [ 'aTo', 3, 24 ] ] );
 		gl.uniform3fv( dust.u.uPoint, target );
 		gl.uniform2f( dust.u.uPx, W / 2, H / 2 );
+		gl.uniform1f( dust.u.uField, field );
+		gl.uniform1f( dust.u.uEnd, end );
+		gl.uniform1f( dust.u.uScroll, scrollY / H );
+		gl.uniform1f( dust.u.uShift, gone * 2 );
+		gl.uniform2f( dust.u.uMark, narrow ? 0 : .42, narrow ? .42 : .3 );
+		gl.uniform1f( dust.u.uMarkSize, narrow ? .3 : .46 );
 		gl.uniform1f( dust.u.uDpr, dpr );
 		gl.drawArrays( gl.POINTS, 0, count );
 		gl.depthMask( true );
@@ -282,13 +323,14 @@
 		if ( e.pointerType === 'mouse' ) { want = [ e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2 ]; }
 	}, { passive: true } );
 	document.addEventListener( 'visibilitychange', go );
-	new IntersectionObserver( function ( e ) { seen = e[ 0 ].isIntersecting; go(); } ).observe( hero );
 	canvas.addEventListener( 'webglcontextlost', function () {
 		/* Back to the image hero. */
 		hero.insertBefore( copy, stage );
 		stage.remove();
-		seen = false;
+		lost = true;
+		canvas.remove();
 		hero.classList.remove( 'is-3d' );
+		document.documentElement.classList.remove( 'has-fsx-3d' );
 	} );
 	go();
 }() );
