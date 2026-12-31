@@ -20,6 +20,7 @@
 .has-fsx-3d .fsx-band { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
 .has-fsx-3d .fsx-band > * { width: 100%; }
 .has-fsx-3d .fsx-footer { background: rgb(10 10 10 / .93); }
+@media (max-width: 720px) { .has-fsx-3d .fsx-footer { background: #0a0a0a; } }
 .has-fsx-3d .fsx-band::before { inset: 45% 0 0; }
 .fsx-stage::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(78deg, rgb(10 10 10 / .82) 8%, rgb(10 10 10 / .45) 38%, transparent 62%); opacity: var(--copy, 1); }
 .fsx-stage > .fsx-hero__copy { max-width: var(--wp--style--global--wide-size, 1320px); margin-inline: auto; opacity: var(--copy, 1); transform: translateY(calc((1 - var(--copy, 1)) * -3rem)); }

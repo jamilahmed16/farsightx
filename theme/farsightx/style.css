@@ -1,7 +1,7 @@
 /*
 Theme Name: FarSightX
 Description: Dark, cinematic block theme for FarSightX Media Group. Presents the group's publications and sells advertising in them. Use with the FarSightX Core plugin.
-Version: 1.6.0
+Version: 1.7.0
 Requires at least: 6.5
 Tested up to: 6.5
 Requires PHP: 7.4
@@ -159,6 +159,24 @@ a { text-underline-offset: .2em; text-decoration-thickness: 1px; }
 /* ---------- Closing band ---------- */
 .fsx-band { position: relative; isolation: isolate; background: var(--wp--preset--color--night) url(assets/images/band.webp) center 40% / cover; padding-block: clamp(7rem, 19vw, 17rem) clamp(3rem, 6vw, 5rem); }
 .fsx-band::before { content: ""; position: absolute; z-index: -1; inset: 25% 0 0; background: linear-gradient(transparent, rgb(10 10 10 / .85)); }
+
+/* ---------- Footer ---------- */
+.fsx-foot { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, 1.4fr); gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+.fsx-foot__about p { margin: 1.4rem 0 0; line-height: 1.7; }
+.fsx-foot h2 { margin: 0 0 1rem; font-size: 1rem; line-height: 1.375rem; color: var(--wp--preset--color--gold-light); }
+.fsx-foot ul { list-style: none; margin: 0; padding: 0; }
+.fsx-foot__menu--titles ul { columns: 2; column-gap: 2rem; }
+.fsx-foot li { break-inside: avoid; }
+.fsx-foot li a { display: inline-block; padding: .3rem 0; font-size: var(--wp--preset--font-size--small); line-height: 1.5; color: var(--wp--preset--color--text); text-decoration: none; }
+.fsx-foot li a:hover { color: var(--wp--preset--color--gold-light); text-decoration: underline; text-underline-offset: .25em; }
+.fsx-foot__legal { margin-top: 2.5rem !important; padding-top: 1.25rem; border-top: 1px solid rgb(212 168 64 / .22); }
+@media (max-width: 1100px) { .fsx-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .fsx-foot__about { grid-column: 1 / -1; } }
+@media (max-width: 600px) {
+	.fsx-foot { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+	.fsx-foot__about br { display: none; }
+	.fsx-foot ul { columns: 2; column-gap: 1.25rem; }
+	.fsx-foot li a { padding: .55rem 0; }
+}
 
 /* ---------- Enquiry form ---------- */
 .fsx-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
