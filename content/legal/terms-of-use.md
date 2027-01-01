@@ -1,7 +1,7 @@
 # Terms of Use
 Last updated: {{ADD: publication date}}
 
-These terms apply when you use the FarSightX website. It is operated by Ranks On Fire LLC, a company registered in Wyoming, USA ("we", "us"). If you do not agree with them, please do not use the website.
+These terms apply when you use the FarSightX website. It is operated by Ranks On Fire LLC, a company registered in Delaware, USA ("we", "us"). If you do not agree with them, please do not use the website.
 
 ## Using the website
 
@@ -40,7 +40,7 @@ As far as the law allows, we are not responsible for indirect losses, lost profi
 
 ## Governing law
 
-The laws of the State of Wyoming, USA, apply to these terms, and its state and federal courts decide disputes. {{CONFIRM: Wyoming law and courts with your lawyer}} If you are a consumer, you keep any protection and any right to use the courts that the law of your home country gives you.
+The laws of the State of Delaware, USA, apply to these terms, and its state and federal courts decide disputes. {{CONFIRM: Delaware law and courts with your lawyer}} If you are a consumer, you keep any protection and any right to use the courts that the law of your home country gives you.
 
 ## Changes
 

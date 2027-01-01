@@ -1,7 +1,7 @@
 # Privacy Policy
 Last updated: {{ADD: publication date}}
 
-This policy explains what personal information the FarSightX website collects, why, and what you can ask us to do with it. FarSightX Media Group is operated by Ranks On Fire LLC, a company registered in Wyoming, USA ("we", "us"). We are responsible for the information described here.
+This policy explains what personal information the FarSightX website collects, why, and what you can ask us to do with it. FarSightX Media Group is operated by Ranks On Fire LLC, a company registered in Delaware, USA ("we", "us"). We are responsible for the information described here.
 
 This policy covers this website. Our magazines are separate websites with their own privacy policies, because they may use different advertising, analytics and newsletter services.
 

@@ -15,6 +15,6 @@ Email {{ADD: legal email address}}. See our [Privacy Policy](/privacy-policy/) a
 
 ## Company
 
-FarSightX Media Group is operated by Ranks On Fire LLC, registered in Wyoming, USA, with operations in Dhaka, Bangladesh.
+FarSightX Media Group is operated by Ranks On Fire LLC, registered in Delaware, USA, with operations in Dhaka, Bangladesh.
 
 {{ADD: registered business address}}

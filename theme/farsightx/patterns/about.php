@@ -20,7 +20,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>FarSightX was founded by Jamil Ahmed and is operated by Ranks On Fire LLC, registered in Wyoming, USA, with operations in Dhaka, Bangladesh. We combine editorial standards with AI-assisted production.</p>
+<p>FarSightX was founded by Jamil Ahmed and is operated by Ranks On Fire LLC, registered in Delaware, USA, with operations in Dhaka, Bangladesh. We combine editorial standards with AI-assisted production.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->

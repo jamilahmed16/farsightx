@@ -214,7 +214,7 @@
 
 <!-- wp:details -->
 <details class="wp-block-details"><summary>Who runs FarSightX?</summary><!-- wp:paragraph -->
-<p>FarSightX Media Group was founded by Jamil Ahmed and is operated by Ranks On Fire LLC, registered in Wyoming, USA, with operations in Dhaka, Bangladesh.</p>
+<p>FarSightX Media Group was founded by Jamil Ahmed and is operated by Ranks On Fire LLC, registered in Delaware, USA, with operations in Dhaka, Bangladesh.</p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details --></div>
 <!-- /wp:column --></div>
