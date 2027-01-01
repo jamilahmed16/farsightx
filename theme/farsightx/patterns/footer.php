@@ -41,6 +41,6 @@ if ( $farsightx_titles ) :
 <!-- /wp:html -->
 
 <!-- wp:paragraph {"className":"alignwide fsx-foot__legal","textColor":"muted","fontSize":"small"} -->
-<p class="alignwide fsx-foot__legal has-muted-color has-text-color has-small-font-size">© <?php echo esc_html( wp_date( 'Y' ) ); ?> Ranks On Fire LLC. FarSightX Media Group is operated by Ranks On Fire LLC, Wyoming, USA.</p>
+<p class="alignwide fsx-foot__legal has-muted-color has-text-color has-small-font-size">© <?php echo esc_html( wp_date( 'Y' ) ); ?> Ranks On Fire LLC. FarSightX Media Group is operated by Ranks On Fire LLC, Lewes, Delaware, USA.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
